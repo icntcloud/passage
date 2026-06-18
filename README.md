@@ -1,3 +1,6 @@
+<img width="1200" height="300" alt="banner-1x" src="https://github.com/user-attachments/assets/45192e66-745b-4771-9180-d25a4b86858a" />
+
+
 # Passage — a living logbook for your sailing trip
 
 **Passage is a template for turning a sailing trip into a beautiful, shareable keepsake website** — a "living logbook" you and your crew can browse, with a day-by-day plan, a route map, photos, and a "Know Before You Go" page. It's built to be handed off and made yours: a charter captain gifting guests a journal of their trip, or a family keeping a private record of their own sails.
