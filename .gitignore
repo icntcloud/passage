@@ -1,0 +1,44 @@
+# Secrets & local env
+.env
+.env.*
+!.env.example
+
+# Editor/OS
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Claude — note: CLAUDE.md IS tracked (it's the shim that imports AGENTS.md, so a
+# fresh Claude session is briefed the moment it opens the project). Only per-machine
+# session state is ignored.
+.claude/
+.superpowers/
+
+# Build artifacts
+node_modules/
+dist/
+coverage/
+.vercel/
+
+# Raw OSM coastline fetch — large, regenerable from Overpass (see docs/cartography/README.md)
+docs/cartography/coast.osm
+
+# Python bytecode cache (from running gen-osm-legs.py / tile-qa.py)
+__pycache__/
+*.pyc
+
+# Stray drops in the repo root — all real site media lives under assets/, never the root.
+# Keeps accidental screenshot/UUID/foreign-image drops out of git without deleting them.
+/*.png
+/*.jpg
+/*.jpeg
+/*.webp
+/????????-????-????-????-????????????

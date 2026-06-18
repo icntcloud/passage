@@ -1,0 +1,10 @@
+{
+  "name": "passage",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "passage — a reusable, no-build static website template for journaling a sailing trip",
+  "dependencies": {
+    "@vercel/edge": "^1.1.0"
+  }
+}

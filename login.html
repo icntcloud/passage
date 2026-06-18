@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aboard Halcyon — Sign In</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #0B2540;
+    color: #F5EFE0;
+    font-family: 'Jost', system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    line-height: 1.5;
+  }
+  .login-card {
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+  }
+  .eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #E8A655;
+    margin-bottom: 1rem;
+  }
+  h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 3rem;
+    font-weight: 300;
+    line-height: 1.05;
+    margin-bottom: 0.25rem;
+  }
+  h1 em {
+    font-style: italic;
+    color: #F5EFE0;
+  }
+  .sub {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    color: rgba(245, 239, 224, 0.6);
+    font-size: 1rem;
+    margin-bottom: 2.5rem;
+  }
+  form { display: flex; flex-direction: column; gap: 0.85rem; }
+  label {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(245, 239, 224, 0.55);
+    text-align: left;
+  }
+  input[type="password"] {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(245, 239, 224, 0.18);
+    border-radius: 8px;
+    color: #F5EFE0;
+    font-family: inherit;
+    font-size: 1.1rem;
+    padding: 0.85rem 1rem;
+    letter-spacing: 0.3em;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  input[type="password"]:focus {
+    border-color: #E8A655;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  button {
+    background: #E8A655;
+    color: #0B2540;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Jost', system-ui, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 0.5rem;
+  }
+  button:hover { background: #C8762A; }
+  button:active { transform: translateY(1px); }
+  .error {
+    background: rgba(178, 34, 52, 0.18);
+    border: 1px solid rgba(178, 34, 52, 0.4);
+    border-radius: 6px;
+    color: #F5C6CB;
+    font-size: 0.8rem;
+    padding: 0.6rem 0.85rem;
+    margin-bottom: 0.5rem;
+    display: none;
+  }
+  .footnote {
+    margin-top: 2rem;
+    font-size: 0.7rem;
+    color: rgba(245, 239, 224, 0.4);
+    font-style: italic;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+  <main class="login-card">
+    <div class="eyebrow">A Sailing Voyage</div>
+    <h1>Aboard <em>Halcyon</em></h1>
+    <div class="sub">A sailing keepsake</div>
+
+    <div class="error" id="error" role="alert" aria-live="polite">That PIN didn't match. Try again.</div>
+
+    <form action="/api/login" method="POST">
+      <label for="pin">Family PIN</label>
+      <input
+        type="password"
+        id="pin"
+        name="pin"
+        inputmode="numeric"
+        autocomplete="current-password"
+        autofocus
+        required
+        placeholder="••••"
+      >
+      <button type="submit">Sign In</button>
+    </form>
+
+    <div class="footnote">If you don't have the PIN, ask your host.</div>
+  </main>
+
+  <script>
+    // Show the error banner if the URL says the last attempt failed.
+    if (location.search.includes('error=1')) {
+      document.getElementById('error').style.display = 'block';
+    }
+  </script>
+</body>
+</html>

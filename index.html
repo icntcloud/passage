@@ -1,0 +1,4026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aboard Halcyon — A Sailing Voyage</title>
+<meta name="description" content="Aboard Halcyon — a sample two-night coastal sail. A living-logbook template for journaling your own voyage.">
+
+<!-- Open Graph & canonical.
+     SET YOUR OWN URL: replace https://your-trip.example.com/ below (og:url + canonical)
+     with your deployed site's address before publishing.
+     KEEP THE OG/TWITTER TAGS IN SYNC with og-preview.html. The middleware serves og-preview.html
+     to known link-unfurler bots (Slack, FB, iMessage, etc.) instead of the auth gate. -->
+<meta property="og:title" content="Aboard Halcyon — A Sailing Voyage">
+<meta property="og:description" content="A sample two-night coastal sail. A living-logbook template for journaling your own voyage.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/images/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://your-trip.example.com/">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Aboard Halcyon — A Sailing Voyage">
+<meta name="twitter:description" content="A sample two-night coastal sail. A living-logbook template for journaling your own voyage.">
+<meta name="twitter:image" content="assets/images/og-card.jpg">
+
+<!-- Icons & canonical -->
+<link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="assets/images/favicon-256.png">
+<link rel="canonical" href="https://your-trip.example.com/">
+
+<!-- Preload the hero image — it's the LCP element. Without this it competes
+     with the 180KB HTML for the first roundtrip; with it, the browser fetches
+     in parallel and renders the hero noticeably sooner on cold loads. -->
+<link rel="preload" as="image" href="assets/images/hero.webp" type="image/webp" fetchpriority="high">
+
+<!-- Fonts are self-hosted in assets/fonts/ (see @font-face in the stylesheet below) — no external font CDN, so the page renders identically offline. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0B2540;
+    --navy-mid: #163A5F;
+    --navy-light: #1E4D7B;
+    --sand: #F5EFE0;
+    --sand-dark: #E8DEC8;
+    --sand-deeper: #C9B99A;
+    --water: #4A90B8;
+    --water-light: #A8CDE0;
+    --white: #FDFAF5;
+    --text: #1A2E3D;
+    --text-mid: #4A6070;
+    --text-light: #5E7484;
+    --accent: #C8762A;
+    --accent-light: #E8A655;
+    --success: #2D7A4F;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Jost', system-ui, sans-serif;
+    /* Mono — ship's-log / logbook register for all numerical data values
+       (bearings, distances, temps, tides). Established in the design system
+       chat #1 ("Let's find some better fonts"). */
+    --mono: 'Courier Prime', ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--white);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(11,37,64,0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    height: 60px;
+    display: flex;
+    align-items: center;
+    padding: 0 2rem;
+    gap: 2rem;
+  }
+
+  .nav-brand {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--sand);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    /* Nav-brand is a <button> for keyboard a11y; strip the
+       default UA button look so it reads as a wordmark. */
+    border: none;
+    background: none;
+    padding: 0;
+  }
+
+  .nav-brand span { color: var(--accent-light); font-style: italic; }
+
+  .nav-links {
+    display: flex;
+    gap: 0;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex: 1;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+
+  .nav-links li button {
+    background: none;
+    border: none;
+    color: rgba(245,239,224,0.55);
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0 0.85rem;
+    height: 60px;
+    cursor: pointer;
+    transition: color 0.2s;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+  }
+
+  .nav-links li button:hover,
+  .nav-links li button.active {
+    color: var(--sand);
+    border-bottom-color: var(--accent-light);
+  }
+
+  /* ── PAGES ── */
+  .page { display: none; padding-top: 60px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ── HOME ── */
+  .hero {
+    position: relative;
+    height: 92vh;
+    min-height: 600px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(11,37,64,0.15) 0%,
+      rgba(11,37,64,0.1) 40%,
+      rgba(11,37,64,0.75) 80%,
+      rgba(11,37,64,0.95) 100%
+    );
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 3rem 4rem;
+    max-width: 900px;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--sans);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    margin-bottom: 1rem;
+  }
+
+  .hero-title {
+    font-family: var(--serif);
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1.05;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--sand);
+  }
+
+  .hero-subtitle {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 300;
+    color: rgba(245,239,224,0.7);
+    font-style: italic;
+    margin-bottom: 2rem;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .hero-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .hero-meta-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(245,239,224,0.45);
+  }
+
+  .hero-meta-value {
+    font-family: var(--serif);
+    font-size: 1rem;
+    color: var(--sand);
+    font-weight: 400;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2rem;
+    right: 4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(245,239,224,0.4);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    z-index: 2;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, rgba(245,239,224,0.4), transparent);
+  }
+
+  /* Route strip */
+  .route-strip {
+    background: var(--navy);
+    padding: 2.5rem 4rem;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .route-strip::-webkit-scrollbar { display: none; }
+
+  .route-stop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 120px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .route-stop:hover { opacity: 0.75; }
+
+  /* Keyboard focus ring for clickable cards (added when stop-card
+     and route-stop divs became keyboard-actionable). Uses
+     :focus-visible so mouse clicks don't leave a halo. */
+  .stop-card:focus-visible, .route-stop:focus-visible {
+    outline: 2px solid var(--accent-light);
+    outline-offset: 4px;
+    border-radius: 8px;
+  }
+
+  .route-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    border: 2px solid var(--accent);
+    margin-bottom: 0.5rem;
+    position: relative;
+  }
+
+  .route-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--accent), rgba(200,118,42,0.3));
+    min-width: 40px;
+    margin-bottom: 24px;
+    align-self: flex-start;
+    margin-top: 5px;
+  }
+
+  .route-name {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(245,239,224,0.5);
+    text-align: center;
+    margin-bottom: 2px;
+  }
+
+  .route-date {
+    font-family: var(--serif);
+    font-size: 0.85rem;
+    color: var(--sand);
+    text-align: center;
+  }
+
+  /* Live AIS card (Marine Traffic deep-link; iframe embed blocked by MT, so we
+     present the section as a CTA card that opens MT's vessel page in a new tab) */
+  .ais-section {
+    background: var(--sand);
+    padding: 4rem 4rem 5rem;
+  }
+  .ais-card {
+    max-width: 720px;
+    margin: 0 auto;
+    background: var(--navy);
+    color: var(--sand);
+    border-radius: 16px;
+    padding: 3rem 3rem 2.75rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .ais-card::before {
+    /* subtle background mark — a transparent ship-wheel-ish ring */
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 200px;
+    height: 200px;
+    border: 1px solid rgba(245, 239, 224, 0.06);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .ais-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 60px;
+    width: 80px;
+    height: 80px;
+    border: 1px solid rgba(245, 239, 224, 0.04);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .ais-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+  .ais-title {
+    font-family: var(--serif);
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 300;
+    color: var(--sand);
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+  }
+  .ais-title em { font-style: italic; color: var(--sand-dark); }
+  .ais-body {
+    font-size: 0.95rem;
+    color: rgba(245, 239, 224, 0.75);
+    line-height: 1.7;
+    max-width: 480px;
+    margin: 0 auto 2rem;
+  }
+  .ais-track-btn {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--white);
+    font-family: var(--sans);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.95rem 1.75rem;
+    border-radius: 30px;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .ais-track-btn:hover { background: var(--accent-light); }
+  .ais-track-btn:active { transform: translateY(1px); }
+  @media (max-width: 768px) {
+    .ais-section { padding: 3rem 1.5rem; }
+    .ais-card { padding: 2.5rem 1.75rem 2rem; }
+  }
+
+  /* Section layouts */
+  .section {
+    padding: 5rem 4rem;
+  }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 300;
+    color: var(--navy);
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title em { font-style: italic; color: var(--navy-light); }
+
+  .section-body {
+    font-size: 1rem;
+    color: var(--text-mid);
+    line-height: 1.8;
+    max-width: 640px;
+  }
+
+  /* Crew */
+  .crew-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin-top: 3rem;
+  }
+
+  .crew-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .crew-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    color: var(--sand);
+    font-weight: 300;
+    border: 2px solid var(--sand-dark);
+  }
+
+  .crew-name {
+    font-family: var(--serif);
+    font-size: 1rem;
+    color: var(--navy);
+    text-align: center;
+  }
+
+  /* Stop preview cards */
+  .stops-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .stop-card {
+    border: 1px solid var(--sand-dark);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.25s, box-shadow 0.25s;
+    background: var(--white);
+  }
+
+  .stop-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(11,37,64,0.12);
+  }
+
+  .stop-card-img {
+    height: 180px;
+    overflow: hidden;
+    background: var(--navy-mid);
+    position: relative;
+  }
+
+  .stop-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s;
+  }
+  .stop-card:hover .stop-card-img img { transform: scale(1.05); }
+
+  .stop-card-day {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(11,37,64,0.85);
+    backdrop-filter: blur(6px);
+    color: var(--sand);
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .stop-card-body {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .stop-card-name {
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--navy);
+    margin-bottom: 0.25rem;
+  }
+
+  .stop-card-meta {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    letter-spacing: 0.06em;
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+  }
+
+  .stop-card-desc {
+    font-size: 0.875rem;
+    color: var(--text-mid);
+    line-height: 1.6;
+  }
+
+  .stop-card-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+
+  .tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .tag-water { background: rgba(74,144,184,0.12); color: var(--water); }
+  .tag-food { background: rgba(200,118,42,0.1); color: var(--accent); }
+  .tag-history { background: rgba(11,37,64,0.08); color: var(--navy-mid); }
+  .tag-shop { background: rgba(200,118,42,0.08); color: #8B5E1A; }
+
+  /* ── DAY PAGES ── */
+  .day-hero {
+    position: relative;
+    height: 55vh;
+    min-height: 380px;
+    overflow: hidden;
+  }
+
+  .day-hero picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .day-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 60%;
+  }
+
+  .day-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(11,37,64,0.2) 0%,
+      rgba(11,37,64,0.85) 100%
+    );
+  }
+
+  .day-hero-content {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 4rem;
+    right: 4rem;
+  }
+
+  .day-hero-day {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+
+  .day-hero-title {
+    font-family: var(--serif);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1.1;
+  }
+
+  .day-hero-sub {
+    font-family: var(--serif);
+    font-style: italic;
+    color: rgba(245,239,224,0.65);
+    font-size: 1.1rem;
+    margin-top: 0.35rem;
+  }
+
+  /* Day content */
+  .day-content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 4rem;
+  }
+
+  .day-grid {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  /* Sailing card */
+  .sailing-card {
+    background: var(--navy);
+    border-radius: 16px;
+    padding: 2rem;
+    color: var(--sand);
+    margin-bottom: 2rem;
+  }
+
+  .sailing-card-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+
+  /* Home "About" two-up (The Voyage / The Crew). Classed (not inline) so it can
+     collapse to a single column on phones — two 5rem-gapped columns overflow a 375px
+     viewport. */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 768px) {
+    .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+  }
+
+  .sailing-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .sailing-stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(245,239,224,0.4);
+    margin-bottom: 3px;
+  }
+
+  .sailing-stat-value {
+    /* Mono for the ship's-log / chart-table register — distinguishes
+       distance / heading / time-aloft data from editorial prose. Mono
+       reads wider/heavier than serif, so the point size drops accordingly. */
+    font-family: var(--mono);
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--sand);
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+
+  .sailing-note {
+    font-size: 0.8rem;
+    color: rgba(245,239,224,0.55);
+    line-height: 1.6;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 1rem;
+  }
+
+  /* Editorial nautical charts.
+     Used inside .sailing-card on the day pages, plus the standalone
+     .voyage-overview chart on #page-home. (.voyage-complete is a retained
+     style hook for an end-of-trip recap chart if you add one.) */
+  .leg-chart,
+  .voyage-overview,
+  .voyage-complete {
+    background: var(--sand);
+    border-radius: 8px;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(11,37,64,0.08);
+  }
+
+  .leg-chart svg,
+  .voyage-overview svg,
+  .voyage-complete svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Leg-path stroke styles */
+  .lc-path { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5,2.5; stroke-linecap: round; }
+  /* Dashed = "planned" voyage. Solid is reserved for .lc-path--complete on an
+     end-of-trip recap chart so the visual register stays consistent: until the
+     trip is done, every leg reads as a proposal, not a completed track. */
+  .lc-path--overview { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 5 2.5; opacity: 0.85; }
+  .lc-path--complete { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; }
+
+  /* Stop markers */
+  .lc-marker { fill: var(--navy); }
+  .lc-marker--active { fill: var(--accent); stroke: var(--white); stroke-width: 1.4; }
+  .lc-marker--overview { fill: var(--navy); stroke: var(--white); stroke-width: 1; }
+  .lc-marker--recap { fill: var(--accent); stroke: var(--white); stroke-width: 1.2; }
+
+  /* Map typography. Labels carry a cream halo (stroke painted UNDER the fill via
+     paint-order) so place names stay legible where they cross the dense coastline on
+     the whole-Bay overview/recap charts; in open water the sand-colored halo is
+     invisible against the chart background. */
+  .lc-place { font-family: var(--serif); font-style: italic; font-size: 8px; fill: var(--navy);
+              stroke: var(--sand); stroke-width: 1.8px; paint-order: stroke; stroke-linejoin: round; }
+  .lc-place--active { font-size: 8.5px; font-weight: 600; }
+  .lc-landmark { font-family: var(--serif); font-style: italic; font-size: 6px; fill: var(--text-mid);
+                 stroke: var(--sand); stroke-width: 1.2px; paint-order: stroke; stroke-linejoin: round; }
+  .lc-water { font-family: var(--serif); font-style: italic; font-size: 6px; fill: var(--text-mid); opacity: 0.6;
+              stroke: var(--sand); stroke-width: 1.2px; paint-order: stroke; stroke-linejoin: round; }
+  .lc-caption { font-family: var(--serif); font-style: italic; font-size: 7px; fill: var(--text-mid); text-anchor: middle;
+                stroke: var(--sand); stroke-width: 1.2px; paint-order: stroke; stroke-linejoin: round; }
+
+  /* Decoration: depth contours */
+  .lc-depth { fill: none; stroke: var(--water); stroke-width: 0.3; opacity: 0.3; }
+
+  /* Entrance animation — only on .lc-path (the dashed "active today" leg style
+     used on per-day charts). The pattern shifts via stroke-dashoffset when the
+     chart enters the viewport, giving a subtle "leg materializing" cue.
+     Excluded: .lc-path--overview (homepage) and .lc-path--complete (end-of-trip
+     recap) because their styles are solid and a dashoffset animation would either
+     do nothing or override their solid appearance with dashes. */
+  .leg-chart .lc-path {
+    stroke-dashoffset: 200;
+    transition: stroke-dashoffset 600ms ease-out;
+  }
+  .leg-chart.is-visible .lc-path {
+    stroke-dashoffset: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .leg-chart .lc-path {
+      stroke-dashoffset: 0;
+      transition: none;
+    }
+  }
+
+  /* Leg-chart modal (issue #28)
+     Click-to-expand on Day 1-5 .leg-chart cards. Uses native <dialog>
+     for focus trap + ESC + inert background. Visual register matches
+     the existing nautical chart aesthetic: cream sand background,
+     navy title bar, Cormorant Garamond for feature names. */
+
+  .leg-chart-button {
+    /* Neutralize default button styling so the wrapped chart looks
+       identical to before. The button is a transparent shell that
+       provides keyboard focusability and screen-reader semantics. */
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin: 0 0 1.25rem 0;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: zoom-in;
+    font: inherit;
+    color: inherit;
+  }
+  .leg-chart-button > .leg-chart {
+    margin-bottom: 0; /* the button now owns the bottom margin */
+  }
+  .leg-chart-button:focus-visible {
+    outline: 2px solid var(--accent-light);
+    outline-offset: 4px;
+    border-radius: 8px;
+  }
+  .leg-explore-cue {
+    display: block;
+    margin-top: 0.4rem;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--text-mid);
+    text-align: right;
+    padding-right: 0.25rem;
+  }
+  .leg-chart-button:hover .leg-explore-cue,
+  .leg-chart-button:focus-visible .leg-explore-cue {
+    color: var(--accent);
+  }
+
+  /* Modal shell — native <dialog>.
+     margin: auto is the UA default that centers <dialog> in the viewport,
+     but the universal "* { margin: 0 }" reset at the top of this stylesheet
+     zeroes it out. Re-set it here so showModal() centers correctly. */
+  #leg-modal {
+    margin: auto;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    background: var(--sand);
+    color: var(--navy);
+    max-width: 760px;
+    width: calc(100vw - 2rem);
+    max-height: calc(100vh - 2rem);
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(11,37,64,0.35);
+  }
+  #leg-modal::backdrop {
+    background: rgba(11,37,64,0.55);
+    backdrop-filter: blur(2px);
+  }
+  /* Transition: backdrop fade + content scale.
+     Uses @starting-style + transition-behavior so the dialog can
+     animate in from display:none. Modern browsers only — older
+     browsers just skip the transition (acceptable graceful degradation). */
+  #leg-modal,
+  #leg-modal::backdrop {
+    transition: opacity 180ms ease-out, transform 180ms ease-out, overlay 180ms ease-out allow-discrete, display 180ms ease-out allow-discrete;
+  }
+  #leg-modal {
+    opacity: 1;
+    transform: scale(1);
+  }
+  #leg-modal[open] { opacity: 1; transform: scale(1); }
+  @starting-style {
+    #leg-modal[open]            { opacity: 0; transform: scale(0.96); }
+    #leg-modal[open]::backdrop  { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #leg-modal,
+    #leg-modal::backdrop {
+      transition: none;
+    }
+  }
+
+  /* Modal inner layout */
+  .leg-modal-inner {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 2rem);
+  }
+  .leg-modal-titlebar {
+    background: var(--navy);
+    color: var(--sand);
+    padding: 0.9rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .leg-modal-title {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin: 0;
+    line-height: 1.3;
+  }
+  .leg-modal-title em {
+    font-style: italic;
+    color: var(--accent-light);
+  }
+  .leg-modal-close {
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: 1px solid rgba(245,239,224,0.35);
+    border-radius: 50%;
+    color: var(--sand);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .leg-modal-close:hover,
+  .leg-modal-close:focus-visible {
+    background: rgba(245,239,224,0.12);
+    outline: none;
+  }
+
+  .leg-modal-body {
+    overflow-y: auto;
+    padding: 1.5rem 1.5rem 2rem;
+  }
+  .leg-modal-chart {
+    background: var(--sand);
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    box-shadow: inset 0 0 0 1px rgba(11,37,64,0.08);
+  }
+  .leg-modal-chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* SVG marker (numbered circle) — used inside .leg-modal-chart */
+  .leg-marker circle { fill: var(--navy); }
+  .leg-marker text   {
+    font-family: var(--sans);
+    font-size: 8px;
+    font-weight: 500;
+    fill: var(--sand);
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+
+  /* Hand-drawn divider between chart and callouts */
+  .leg-modal-divider {
+    display: block;
+    width: 100%;
+    height: 2px;
+    margin: 0 0 1.25rem;
+    background: linear-gradient(to right,
+      transparent 0%,
+      var(--navy) 12%,
+      var(--navy) 88%,
+      transparent 100%);
+    opacity: 0.35;
+  }
+
+  /* Callout list */
+  .leg-callouts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .leg-callout {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 0.85rem;
+    align-items: start;
+  }
+  .leg-callout-numeral {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--sand);
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+  }
+  .leg-callout-name {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--navy);
+    margin: 0 0 0.25rem;
+    line-height: 1.3;
+  }
+  .leg-callout-body {
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--text-mid);
+    margin: 0;
+  }
+
+  /* Compass-rose corner flourish */
+  .leg-modal-flourish {
+    display: block;
+    margin: 1.5rem 0 0 auto;
+    width: 22px;
+    height: 22px;
+    color: var(--accent);
+    opacity: 0.55;
+  }
+
+  /* Mobile: full-bleed dialog */
+  @media (max-width: 700px) {
+    #leg-modal {
+      width: 100vw;
+      max-width: none;
+      height: 100vh;
+      max-height: 100vh;
+      border-radius: 0;
+      margin: 0;
+    }
+    .leg-modal-inner {
+      max-height: 100vh;
+    }
+    .leg-modal-body {
+      padding: 1.25rem 1rem 2rem;
+    }
+    .leg-callouts {
+      gap: 1.1rem;
+    }
+  }
+
+  /* Weather card */
+  .weather-card {
+    background: linear-gradient(135deg, var(--water) 0%, var(--navy-light) 100%);
+    border-radius: 16px;
+    padding: 1.75rem 2rem;
+    color: white;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .weather-card::before {
+    content: '☀';
+    position: absolute;
+    right: 1.5rem;
+    top: 1rem;
+    font-size: 3rem;
+    opacity: 0.2;
+  }
+
+  .weather-card-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+  }
+
+  .weather-temp {
+    font-family: var(--mono);
+    font-size: 2.25rem;
+    font-weight: 400;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  .weather-desc {
+    font-size: 0.875rem;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 1rem;
+  }
+
+  .weather-details {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+  }
+
+  .weather-detail-label {
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .weather-detail-value {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  /* Rain-timing line — only rendered when the day carries a real rain chance.
+     Knowing the window (4 PM vs 4 AM) is what actually drives the sailing plan,
+     so it's called out in accent rather than buried as another stat cell. */
+  .weather-rain-window {
+    margin-top: 0.9rem;
+    font-size: 0.8rem;
+    color: var(--accent);
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+  .weather-rain-window strong {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+
+  /* Lived-weather note on a Recorded (past-day) card — the squall, the haze, the heat
+     the crew actually felt, which a daily forecast row can't hold. Accent line with mono
+     figures, matching the rain-window treatment above. */
+  .weather-note {
+    margin-top: 0.9rem;
+    font-size: 0.8rem;
+    color: var(--accent);
+    line-height: 1.45;
+  }
+  .weather-note strong {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+
+  .weather-loading {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.6);
+    font-style: italic;
+  }
+
+  .weather-tides {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .weather-tides-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 0.4rem;
+  }
+  .tide-entry {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.01em;
+  }
+  .tide-type {
+    display: inline-block;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 1px 6px;
+    border-radius: 10px;
+    margin-right: 6px;
+    font-family: var(--sans);
+    font-weight: 500;
+  }
+  .tide-type.high { background: rgba(255,255,255,0.18); color: white; }
+  .tide-type.low  { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7); }
+  .tide-empty { font-style: italic; color: rgba(255,255,255,0.5); }
+
+  @media (max-width: 480px) {
+    .weather-details { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* On-the-watch card — natural/naval/nautical things to look for */
+  .watch-card {
+    background: var(--white);
+    border: 1px solid var(--sand-dark);
+    border-radius: 16px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 2rem;
+  }
+  .watch-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--water);
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+  }
+  .watch-item {
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--sand-dark);
+  }
+  .watch-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .watch-item-name {
+    font-family: var(--serif);
+    font-size: 0.95rem;
+    color: var(--navy);
+    margin-bottom: 2px;
+  }
+  .watch-item-desc {
+    font-size: 0.75rem;
+    color: var(--text-mid);
+    line-height: 1.55;
+  }
+  .watch-tag {
+    display: inline-block;
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 1px 6px;
+    border-radius: 10px;
+    margin-right: 4px;
+    font-weight: 500;
+  }
+  .watch-tag.nature { background: rgba(45,122,79,0.1); color: var(--success); }
+  .watch-tag.naval { background: rgba(11,37,64,0.08); color: var(--navy); }
+  .watch-tag.nautical { background: rgba(74,144,184,0.12); color: var(--water); }
+
+  /* Content sections */
+  .content-section {
+    margin-bottom: 3rem;
+  }
+
+  .content-section-title {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: var(--navy);
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--sand-dark);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .content-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--sand);
+    color: var(--navy);            /* drives the inner <svg> stroke via currentColor */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;             /* retained for any emoji fallbacks (KBYG card icons) */
+    flex-shrink: 0;
+  }
+  .content-icon svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+
+  /* Track split */
+  .track-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .track {
+    background: var(--white);
+    border: 1px solid var(--sand-dark);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+
+  .track-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .track-label.water { color: var(--water); }
+  .track-label.shop { color: var(--accent); }
+
+  .track-item {
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--sand-dark);
+  }
+  .track-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+  .track-item-name {
+    font-family: var(--serif);
+    font-size: 1rem;
+    color: var(--navy);
+    margin-bottom: 3px;
+  }
+
+  .track-item-desc {
+    font-size: 0.8rem;
+    color: var(--text-mid);
+    line-height: 1.55;
+  }
+
+  /* Restaurants */
+  .restaurant-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .restaurant {
+    background: var(--white);
+    border: 1px solid var(--sand-dark);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .restaurant-info { flex: 1; }
+
+  .restaurant-name {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    color: var(--navy);
+    margin-bottom: 3px;
+  }
+
+  .restaurant-name.top::before {
+    content: '★ ';
+    color: var(--accent);
+    font-size: 0.8rem;
+  }
+
+  /* Breakfast tag — sun glyph distinguishes morning picks from dinner */
+  .restaurant-name.breakfast::before {
+    content: '☀ ';
+    color: var(--accent);
+    font-size: 0.8rem;
+  }
+
+  .restaurant-meta {
+    font-size: 0.72rem;
+    color: var(--text-light);
+    letter-spacing: 0.04em;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+  }
+
+  /* Dotted underline on tel: links so the phone number reads as tappable
+     without screaming "I am a link" in the otherwise quiet meta line. Mobile
+     gets a generous tap target via the whole phone string. */
+  .restaurant-meta a[href^="tel:"] {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px dotted currentColor;
+    padding-bottom: 1px;
+  }
+  @media (hover: hover) {
+    .restaurant-meta a[href^="tel:"]:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+  }
+
+  .restaurant-desc {
+    font-size: 0.85rem;
+    color: var(--text-mid);
+    line-height: 1.55;
+  }
+
+  .restaurant-link {
+    flex-shrink: 0;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--navy-light);
+    border-radius: 20px;
+    color: var(--navy-light);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .restaurant-link:hover {
+    background: var(--navy);
+    color: var(--sand);
+    border-color: var(--navy);
+  }
+
+  .restaurant-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0 0 0.45rem;
+  }
+
+  .restaurant-tag {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid rgba(11,37,64,0.14);
+    border-radius: 999px;
+    padding: 0.16rem 0.45rem;
+    background: rgba(245,239,224,0.55);
+    color: var(--navy-mid);
+    font-size: 0.56rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .restaurant-tag.access {
+    border-color: rgba(74,144,184,0.34);
+    background: rgba(74,144,184,0.08);
+    color: var(--water);
+  }
+
+  .restaurant-tag.vibe {
+    border-color: rgba(200,118,42,0.34);
+    background: rgba(200,118,42,0.07);
+    color: var(--accent);
+  }
+
+  /* Amber so "Reserve by phone" / "6 AM Fri" reads as an action item rather
+     than dead metadata — design system chat #2, "Tags & chips" iteration. */
+  .restaurant-tag.status {
+    border-color: rgba(200,118,42,0.35);
+    background: rgba(200,118,42,0.09);
+    color: var(--accent);
+  }
+
+  /* Green for confirmed bookings — distinct from the amber action-item status
+     so a page-scan reveals what's done vs. what still needs a phone call. */
+  .restaurant-tag.confirmed {
+    border-color: rgba(46,125,50,0.36);
+    background: rgba(46,125,50,0.09);
+    color: #2e7d32;
+  }
+
+  .food-group {
+    margin-top: 1.35rem;
+  }
+
+  .food-group:first-child {
+    margin-top: 0;
+  }
+
+  .food-group .restaurant + .restaurant {
+    margin-top: 1rem;
+  }
+
+  .food-group-label {
+    margin: 0 0 0.65rem;
+    color: var(--accent);
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .restaurant-more {
+    margin-top: 1rem;
+    border: 1px solid var(--sand-dark);
+    border-radius: 12px;
+    background: rgba(245,239,224,0.45);
+    overflow: hidden;
+  }
+
+  .restaurant-more summary {
+    cursor: pointer;
+    padding: 0.85rem 1rem;
+    color: var(--navy);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .restaurant-more summary:focus-visible {
+    outline: 2px solid var(--accent-light);
+    outline-offset: -2px;
+  }
+
+  .restaurant-more .restaurant-list {
+    padding: 0 1rem 1rem;
+  }
+
+  .provision-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+  }
+
+  .provision-card {
+    background: var(--white);
+    border: 1px solid var(--sand-dark);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+  }
+
+  .provision-label {
+    margin-bottom: 0.25rem;
+    color: var(--accent);
+    font-size: 0.58rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .provision-name {
+    margin-bottom: 0.25rem;
+    color: var(--navy);
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    line-height: 1.25;
+  }
+
+  .provision-meta {
+    margin-bottom: 0.45rem;
+    color: var(--text-light);
+    font-size: 0.66rem;
+    letter-spacing: 0.05em;
+    line-height: 1.45;
+    text-transform: uppercase;
+  }
+
+  .provision-desc {
+    color: var(--text-mid);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+
+  /* History — single block + carousel container */
+  .history-block {
+    /* flex sizing only takes effect inside .history-track; harmless otherwise */
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    background: var(--navy);
+    border-radius: 16px;
+    padding: 2.5rem 3rem;
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .history-block::before {
+    content: '"';
+    position: absolute;
+    top: -1rem;
+    left: 2rem;
+    font-family: var(--serif);
+    font-size: 10rem;
+    color: rgba(255,255,255,0.04);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .history-block-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    margin-bottom: 1rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  /* Tiny category chip — History / Lore / Trivia */
+  .history-block-kind {
+    font-size: 0.55rem;
+    letter-spacing: 0.18em;
+    color: rgba(245,239,224,0.55);
+    border: 1px solid rgba(245,239,224,0.2);
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-weight: 400;
+  }
+
+  .history-block-text {
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: rgba(245,239,224,0.85);
+    line-height: 1.8;
+  }
+
+  .history-block-text strong {
+    color: var(--sand);
+    font-weight: 600;
+  }
+
+  /* Semiquincentennial mark — only on 1776-relevant slides */
+  .history-block-mark {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.5rem;
+    font-family: var(--serif);
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    border: 1px solid rgba(232,166,85,0.4);
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(11,37,64,0.55);
+  }
+  .history-block-mark::before {
+    content: '★';
+    font-size: 0.7rem;
+    color: var(--accent);
+  }
+
+  /* Carousel: horizontal scroll-snap track with dots + arrows */
+  .history-carousel {
+    position: relative;
+  }
+
+  .history-track {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: 2px; /* keep focus ring from clipping */
+  }
+  .history-track::-webkit-scrollbar { display: none; }
+
+  .history-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .history-dots {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .history-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: transparent;
+    border: 1px solid var(--text-light);
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  }
+  .history-dot[aria-current="true"] {
+    background: var(--navy);
+    border-color: var(--navy);
+    transform: scale(1.2);
+  }
+  .history-dot:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .history-arrow {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: transparent;
+    border: 1px solid var(--sand-deeper);
+    color: var(--navy);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    padding: 0;
+    line-height: 1;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+  }
+  .history-arrow:hover:not([disabled]) {
+    background: var(--navy);
+    color: var(--sand);
+    border-color: var(--navy);
+  }
+  .history-arrow:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .history-arrow[disabled] {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 700px) {
+    .history-block { padding: 2rem 1.75rem; }
+    .history-block-mark { top: 1rem; right: 1rem; padding: 0.25rem 0.55rem; font-size: 0.55rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .history-track { scroll-behavior: auto; }
+    .history-dot { transition: none; }
+    .history-arrow { transition: none; }
+  }
+
+  /* Sidebar sticky */
+  .sidebar {
+    position: sticky;
+    top: 80px;
+  }
+
+  /* Know Before You Go */
+  .kbyg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .kbyg-card {
+    background: var(--white);
+    border: 1px solid var(--sand-dark);
+    border-radius: 14px;
+    padding: 1.75rem;
+    overflow: hidden; /* keeps the bleed image's rounded top corners crisp */
+  }
+
+  /* Optional photo header for kbyg-card — bleeds to the card edges,
+     rounds the top corners only, and clears space before the icon. */
+  .kbyg-card-img {
+    display: block;
+    width: calc(100% + 3.5rem);
+    height: 180px;
+    object-fit: cover;
+    margin: -1.75rem -1.75rem 1.25rem;
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
+  }
+
+  .kbyg-card-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .kbyg-card-title {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    color: var(--navy);
+    margin-bottom: 0.75rem;
+  }
+
+  .kbyg-card-body {
+    font-size: 0.85rem;
+    color: var(--text-mid);
+    line-height: 1.7;
+  }
+
+  .kbyg-card-body ul {
+    margin-top: 0.5rem;
+    padding-left: 1.25rem;
+  }
+
+  .kbyg-card-body li {
+    margin-bottom: 0.3rem;
+  }
+
+  /* Small accent sub-header inside a kbyg-card body (e.g., Books / Movies / Docs) */
+  .kbyg-card-section {
+    font-family: var(--sans);
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin: 1.5rem 0 0.85rem;
+  }
+  .kbyg-card-section:first-child { margin-top: 0; }
+
+  /* Callout */
+  .callout {
+    background: rgba(200,118,42,0.07);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.25rem;
+    font-size: 0.875rem;
+    color: var(--text-mid);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+  .callout strong { color: var(--accent); }
+
+  /* Captain's Log — retrospective recap pinned to the top of a completed day's
+     content. It pairs with the future-tense .callout it sits above: .callout is
+     "the plan," .captains-log is "what actually happened." The solid-accent
+     register + anchor eyebrow echo the solid .lc-path--complete stroke on the
+     recap chart, so every "this is done" cue on the site reads the same way.
+     A full border (vs the callout's left-rule-only) marks it as the elevated,
+     hero note of the day. */
+  .captains-log {
+    background: rgba(200,118,42,0.08);
+    border: 1px solid rgba(200,118,42,0.28);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .captains-log-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+    color: var(--accent);
+    font-family: var(--sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  /* icon-anchor strokes in currentColor, so it inherits the label's accent */
+  .captains-log-label svg { width: 15px; height: 15px; flex: none; }
+  .captains-log-entry {
+    margin: 0;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.1rem;
+    line-height: 1.65;
+    color: var(--text);
+  }
+  /* Flip emphasized proper nouns (the boat name) upright inside the italic
+     entry so they stand out rather than blending into the slant. */
+  .captains-log-entry em { font-style: normal; }
+
+  /* "From the boat" — real trip photos shown beneath a Captain's Log entry.
+     2-up on desktop, stacked on mobile. Uniform 3:2 cover cells keep the grid
+     tidy even when a portrait shot (the up-the-rig frame) sits beside a
+     landscape one. Italic serif captions match the log's editorial voice. */
+  .log-photos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+    margin-top: 1.1rem;
+  }
+  .log-photos figure { margin: 0; }
+  .log-photos img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(11,37,64,0.20);
+  }
+  .log-photos figcaption {
+    margin-top: 0.4rem;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--text-mid);
+  }
+  .log-photos figcaption em { font-style: normal; }
+  /* A standout shot can span the full width as a feature (e.g. the Day 2 storm
+     under a 2-up of the passage shots). Wider 16:9 crop reads as a banner. */
+  .log-photos figure.feature { grid-column: 1 / -1; }
+  .log-photos figure.feature img { aspect-ratio: 16 / 9; }
+  @media (max-width: 768px) {
+    .log-photos { grid-template-columns: 1fr; gap: 1rem; }
+  }
+
+  /* "The plan we made" — introduces the preserved future-tense guide beneath a
+     Captain's Log so the shift from past to plan reads as intentional. */
+  .plan-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1.25rem;
+    color: var(--text-light);
+    font-family: var(--sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .plan-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--sand-deeper);
+  }
+
+  /* ── Gallery page ── */
+  .gallery-header {
+    background: linear-gradient(160deg, var(--navy), var(--navy-mid));
+    color: var(--sand);
+    padding: 3.5rem 4rem 2.75rem;
+    text-align: center;
+  }
+  .gallery-header-eyebrow {
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    margin-bottom: 0.75rem;
+  }
+  .gallery-header-title {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    line-height: 1.05;
+    margin: 0 0 0.6rem;
+  }
+  .gallery-header-sub {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: rgba(245,239,224,0.78);
+    max-width: 32rem;
+    margin: 0 auto;
+  }
+  .gallery-root { padding-top: 0.5rem; }
+  .gallery-section { margin-bottom: 2.5rem; }
+  .gallery-section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--sand-dark);
+  }
+  .gallery-section-date {
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .gallery-section-stop {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.25rem;
+    color: var(--navy);
+  }
+  /* Masonry via CSS columns — preserves each photo's native aspect ratio
+     (no crop), unlike the cropped 3:2 cells in the in-log highlight strips. */
+  .gallery-grid { column-count: 3; column-gap: 0.85rem; }
+  .gallery-item {
+    display: block;
+    width: 100%;
+    margin: 0 0 0.85rem;
+    padding: 0;
+    border: none;
+    background: none;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: zoom-in;
+    break-inside: avoid;
+    box-shadow: 0 1px 4px rgba(11,37,64,0.18);
+  }
+  .gallery-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform 300ms ease, filter 300ms ease;
+  }
+  .gallery-item:hover img,
+  .gallery-item:focus-visible img { transform: scale(1.03); filter: brightness(1.05); }
+  .gallery-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .gallery-item img { transition: none; }
+    .gallery-item:hover img, .gallery-item:focus-visible img { transform: none; }
+  }
+  @media (max-width: 900px) { .gallery-grid { column-count: 2; } }
+  @media (max-width: 560px) {
+    .gallery-grid { column-count: 1; }
+    .gallery-header { padding: 2.5rem 1.5rem 2rem; }
+  }
+
+  /* Lightbox dialog — native <dialog>, transparent shell so the photo floats
+     on the dimmed backdrop. Close/prev/next anchor to the image wrapper. */
+  #lightbox {
+    margin: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    max-width: min(96vw, 1400px);
+    max-height: 96vh;
+    overflow: visible;
+  }
+  #lightbox::backdrop { background: rgba(11,37,64,0.82); backdrop-filter: blur(3px); }
+  .lightbox-figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
+  .lightbox-imgwrap { position: relative; display: inline-block; line-height: 0; }
+  .lightbox-img {
+    display: block;
+    max-width: 96vw;
+    max-height: 82vh;
+    width: auto;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+  }
+  .lightbox-cap {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--sand);
+    text-align: center;
+    margin-top: 0.85rem;
+    max-width: 42rem;
+    line-height: 1.4;
+  }
+  .lightbox-close, .lightbox-nav {
+    position: absolute;
+    background: rgba(11,37,64,0.6);
+    color: var(--sand);
+    border: 1px solid rgba(245,239,224,0.3);
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 150ms ease;
+  }
+  .lightbox-close:hover, .lightbox-nav:hover,
+  .lightbox-close:focus-visible, .lightbox-nav:focus-visible { background: var(--accent); outline: none; }
+  .lightbox-close { top: -16px; right: -16px; }
+  .lightbox-nav { top: 50%; transform: translateY(-50%); }
+  .lightbox-prev { left: -16px; }
+  .lightbox-next { right: -16px; }
+  @media (max-width: 560px) {
+    .lightbox-close { top: 8px; right: 8px; }
+    .lightbox-prev { left: 8px; }
+    .lightbox-next { right: 8px; }
+  }
+
+  /* Footer */
+  footer {
+    background: var(--navy);
+    padding: 3rem 4rem;
+    text-align: center;
+  }
+  .footer-title {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-style: italic;
+    color: var(--sand);
+    margin-bottom: 0.5rem;
+  }
+  .footer-sub {
+    font-size: 0.75rem;
+    color: rgba(245,239,224,0.35);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page.active .hero-content,
+  .page.active .day-hero-content {
+    animation: fadeUp 0.6s ease both;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .hero-content, .day-hero-content, .day-content, .section, .route-strip { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .day-grid { grid-template-columns: 1fr; row-gap: 0; }
+    .sidebar { position: static; }
+    .track-grid { grid-template-columns: 1fr; }
+    .provision-grid { grid-template-columns: 1fr; }
+    .restaurant { flex-direction: column; }
+    .restaurant-link { align-self: flex-start; }
+    .hero-content { padding: 2rem 1.5rem; }
+    footer { padding: 2rem 1.5rem; }
+    nav { padding: 0 1rem; gap: 1rem; }
+    .nav-brand { font-size: 0.9rem; }
+
+    /* Mobile section reorder (issue #22, revised): the trip's distinctive
+       value on mobile is the *sail itself* — leg chart, distance, bearing —
+       not the weather (native phone weather apps already handle that well).
+       So the sailing card leads, weather follows as alongside-while-browsing
+       context, then watch, planning, and demoted nice-to-haves. `display:
+       contents` flattens the .main-col / .sidebar wrappers so card-level
+       `order` reorganizes the full stack while DOM order — and therefore
+       screen-reader flow — stays unchanged. row-gap is zeroed because each
+       card already carries its own margin-bottom for rhythm. */
+    .main-col, .sidebar { display: contents; }
+    .sailing-card    { order: 1; }
+    .weather-card    { order: 2; }
+    .watch-card      { order: 3; }
+    .content-section { order: 4; }
+  }
+
+  @media (max-width: 480px) {
+    .stops-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Mobile typography pass: at phone widths the uppercase tracking labels
+     (0.55–0.7rem desktop = ~9–11px) and the 14px body paragraphs were sub-
+     comfortable. Bumped just enough that the label-vs-body hierarchy still
+     reads — cards keep their padding and headlines keep their clamp()s. */
+  @media (max-width: 600px) {
+    .nav-links li button { font-size: 0.78rem; }
+
+    .weather-card-label,
+    .weather-detail-label,
+    .weather-tides-label,
+    .stop-card-day,
+    .tag,
+    .sailing-card-label { font-size: 0.68rem; }
+
+    .tide-type,
+    .history-block-mark { font-size: 0.62rem; }
+
+    .hero-eyebrow,
+    .hero-meta-label,
+    .route-name,
+    .section-label,
+    .ais-label,
+    .day-hero-day,
+    .sailing-stat-label,
+    .kbyg-card-section,
+    .footer-sub { font-size: 0.72rem; }
+
+    .kbyg-card-body,
+    .callout,
+    .stop-card-desc,
+    .weather-desc,
+    .tide-entry { font-size: 0.95rem; }
+
+    .ais-body,
+    .section-body { font-size: 1rem; }
+  }
+
+  /* ── TODAY INDICATOR IN NAV ── Stamped onto the day-N button when the wall
+       clock matches that day's date in TRIP_DATES (see getTodayPageId in the
+       page-routing block). One glowing amber dot, never more than one.
+       Inert in the sample, since TRIP_DATES is empty. */
+  .nav-links li button.nav-today { position: relative; }
+  .nav-links li button.nav-today::after {
+    content: '';
+    position: absolute;
+    bottom: 11px;
+    right: 7px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    box-shadow: 0 0 5px var(--accent-light);
+  }
+
+  /* ── AIS LIVE-MAP EMBED ── The card's outer .ais-card keeps its 16px radius
+       and shadow; the inner padding moves to .ais-card-top so the iframe can
+       butt flush against the bottom edge with a matching radius. */
+  .ais-card { padding: 0; }
+  .ais-card-top { padding: 2.5rem 3rem 2rem; }
+  .ais-embed-frame {
+    width: 100%;
+    height: 400px;
+    border: none;
+    display: block;
+    border-radius: 0 0 16px 16px;
+  }
+  @media (max-width: 600px) {
+    .ais-card-top { padding: 2rem 1.5rem 1.5rem; }
+    .ais-embed-frame { height: 320px; }
+  }
+
+  /* ── DAY PREV/NEXT SUBNAV ── Injected by injectDaySubnav() just before each
+       day-page <footer> so the crew can step through days without scrolling
+       back up to the top nav. Two pill buttons + a center "n of 6" label that
+       drops on narrow screens. */
+  .day-subnav {
+    background: var(--navy);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 4rem;
+    gap: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .day-subnav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: none;
+    border: 1px solid rgba(245,239,224,0.18);
+    border-radius: 30px;
+    color: rgba(245,239,224,0.6);
+    font-family: var(--sans);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.65rem 1.25rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .day-subnav-btn:hover {
+    background: rgba(245,239,224,0.08);
+    color: var(--sand);
+    border-color: rgba(245,239,224,0.35);
+  }
+  .day-subnav-center {
+    font-family: var(--serif);
+    font-size: 0.85rem;
+    color: rgba(245,239,224,0.28);
+    font-style: italic;
+    text-align: center;
+    flex: 1;
+  }
+  @media (max-width: 600px) {
+    /* Sticky bottom bar on phones so prev/next-day swipes are always one tap
+       away during a long day-page scroll. Reduced padding compresses the bar
+       to ~56px so it occludes less content; safe-area-inset-bottom keeps it
+       clear of the iOS home-indicator. z-index sits above content but below
+       any future modal/dialog overlays (the leg-chart dialog uses ::backdrop
+       and doesn't conflict). */
+    .day-subnav {
+      padding: 0.85rem 1.25rem;
+      padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
+      position: sticky;
+      bottom: 0;
+      z-index: 50;
+      box-shadow: 0 -6px 18px -8px rgba(0,0,0,0.35);
+    }
+    .day-subnav-center { display: none; }
+  }
+
+  /* ── MORE OPTIONS ACCORDION ── Strip the default <details> triangle and
+       replace with a + → × rotation. Hover tints the summary so the row
+       reads as a clickable surface, not just text. */
+  .restaurant-more summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+    user-select: none;
+    transition: background 0.2s, color 0.2s;
+  }
+  .restaurant-more summary::-webkit-details-marker { display: none; }
+  .restaurant-more summary::after {
+    content: '+';
+    font-size: 1.1rem;
+    line-height: 1;
+    color: var(--accent);
+    transition: transform 0.25s;
+    flex-shrink: 0;
+    margin-left: 0.5rem;
+  }
+  .restaurant-more[open] summary::after { transform: rotate(45deg); }
+  .restaurant-more summary:hover {
+    background: rgba(245,239,224,0.7);
+    color: var(--text);
+  }
+  /* ===== Self-hosted fonts (formerly Google Fonts; inlined so the site renders identically offline) ===== */
+  @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:300;font-display:swap;src:url('assets/fonts/cormorant-garamond-300-italic.woff2') format('woff2');}
+  @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-display:swap;src:url('assets/fonts/cormorant-garamond-400-italic.woff2') format('woff2');}
+  @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:600;font-display:swap;src:url('assets/fonts/cormorant-garamond-600-italic.woff2') format('woff2');}
+  @font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300;font-display:swap;src:url('assets/fonts/cormorant-garamond-300-normal.woff2') format('woff2');}
+  @font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/cormorant-garamond-400-normal.woff2') format('woff2');}
+  @font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500;font-display:swap;src:url('assets/fonts/cormorant-garamond-500-normal.woff2') format('woff2');}
+  @font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:600;font-display:swap;src:url('assets/fonts/cormorant-garamond-600-normal.woff2') format('woff2');}
+  @font-face{font-family:'Courier Prime';font-style:italic;font-weight:400;font-display:swap;src:url('assets/fonts/courier-prime-400-italic.woff2') format('woff2');}
+  @font-face{font-family:'Courier Prime';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/courier-prime-400-normal.woff2') format('woff2');}
+  @font-face{font-family:'Courier Prime';font-style:normal;font-weight:700;font-display:swap;src:url('assets/fonts/courier-prime-700-normal.woff2') format('woff2');}
+  @font-face{font-family:'Jost';font-style:normal;font-weight:300;font-display:swap;src:url('assets/fonts/jost-300-normal.woff2') format('woff2');}
+  @font-face{font-family:'Jost';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/jost-400-normal.woff2') format('woff2');}
+  @font-face{font-family:'Jost';font-style:normal;font-weight:500;font-display:swap;src:url('assets/fonts/jost-500-normal.woff2') format('woff2');}
+  @font-face{font-family:'Jost';font-style:normal;font-weight:600;font-display:swap;src:url('assets/fonts/jost-600-normal.woff2') format('woff2');}
+
+  /* ===== Print / PDF: render the whole journal as one printable document ===== */
+  /* The site is a hash-routed SPA that shows one .page at a time; for print we reveal them all
+     in order, drop the nav and live-only embeds (map modal, dialogs, AIS iframe), and break
+     between days. Print-only — zero effect on the on-screen site. */
+  @media print {
+    nav { display: none !important; }
+    .page { display: block !important; min-height: auto !important; padding-top: 0 !important; }
+    .page + .page { page-break-before: always; }
+    #leg-modal, dialog, iframe { display: none !important; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
+    figure, .captains-log, .day-hero, .leg-chart { break-inside: avoid; }
+    a[href]::after { content: ""; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Shared SVG defs for the editorial nautical charts (grain pattern, compass rose,
+     icon glyphs, and the placeholder coastline symbol).
+     SAMPLE: the coastline below is a generic placeholder. For a real trip, generate a
+     simplified, lat/lon-accurate coast from OSM and inline it here — see
+     docs/cartography/README.md for the regeneration workflow. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="lc-grain" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.4" fill="#C9B99A" opacity="0.18"/>
+    </pattern>
+
+    <!-- Master coastline symbol. SAMPLE: a simple, generic placeholder shoreline
+         (see the symbol body). Used by the home .voyage-overview chart and the
+         per-leg sample charts via <use href="#lc-bay-master">. Inline fill="none"
+         because the source is open polylines; stroke uses navy hex matching --navy.
+         vector-effect prevents stroke-width from scaling with the transform.
+         Regenerate a real, lat/lon-accurate coast per-trip via docs/cartography/. -->
+    <symbol id="lc-bay-master" viewBox="0 0 280 180">
+      <!-- SAMPLE coastline. The original site inlined a real, lat/lon-accurate
+           shoreline here. For the template this is a simple, generic notional
+           coast so the overview chart reads as a placeholder. Regenerate a real
+           shoreline per-trip via docs/cartography/ (see its README). -->
+      <g fill="none" stroke="#0B2540" stroke-width="0.5"
+         stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke">
+        <path d="M 18,18 Q 50,28 70,22 Q 95,15 120,30 Q 150,48 165,80 Q 178,108 200,128 Q 222,148 250,158 L 262,164"/>
+        <path d="M 30,168 Q 60,150 78,120 Q 95,92 88,60 Q 82,34 60,40 Q 45,44 38,62"/>
+      </g>
+      <!-- Hand-drawn depth contours across the water -->
+      <path d="M 60,52 Q 110,56 150,70 Q 195,82 224,104" class="lc-depth"/>
+      <path d="M 58,92 Q 115,94 158,106 Q 198,116 220,138" class="lc-depth"/>
+      <path d="M 72,132 Q 120,130 162,142 Q 192,150 208,160" class="lc-depth"/>
+    </symbol>
+
+    <!-- Reusable compass rose. Origin-centered (negative coords are valid);
+         viewBox=-14 -16 28 32 wraps the bounding box so <use x= y=> places it
+         at the desired top-left, overflow=visible just in case. -->
+    <symbol id="lc-compass" viewBox="-14 -16 28 32" overflow="visible">
+      <circle r="11" fill="none" stroke="#0B2540" stroke-width="0.4"/>
+      <circle r="6" fill="none" stroke="#0B2540" stroke-width="0.3" opacity="0.4"/>
+      <text x="0" y="-13" font-family="Georgia, serif" font-style="italic" font-size="6" text-anchor="middle" fill="#0B2540">N</text>
+      <line x1="0" y1="-9" x2="0" y2="9" stroke="#0B2540" stroke-width="0.4"/>
+      <line x1="-9" y1="0" x2="9" y2="0" stroke="#0B2540" stroke-width="0.3" opacity="0.5"/>
+      <polygon points="0,-9 -1.8,-2 0,0 1.8,-2" fill="#0B2540"/>
+      <polygon points="0,9 -1.8,2 0,0 1.8,2" fill="#0B2540" opacity="0.4"/>
+    </symbol>
+
+    <!-- Hand-drawn stroke icons for section-title chips. Ported verbatim
+         from the design system's Icons.jsx (chat #1, "Theme related hand
+         drawn SVG over emoji is preferred"). All viewBox 0 0 20 20,
+         stroke=currentColor, fill=none, stroke-width 1.5, round caps.
+         Sized inside .content-icon at 16×16 within a 28×28 sand chip. -->
+    <symbol id="icon-anchor" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="10" cy="5" r="2"/>
+      <line x1="10" y1="7" x2="10" y2="17"/>
+      <line x1="5.5" y1="9.5" x2="14.5" y2="9.5"/>
+      <path d="M6 17 C4 17 3 15 4 13.5"/>
+      <path d="M14 17 C16 17 17 15 16 13.5"/>
+      <path d="M6 17 Q10 19 14 17"/>
+    </symbol>
+    <symbol id="icon-dining" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="10" cy="11" r="5.5"/>
+      <line x1="6.5" y1="4" x2="6.5" y2="7.5"/>
+      <line x1="7.5" y1="4" x2="7.5" y2="7.5"/>
+      <line x1="8.5" y1="4" x2="8.5" y2="7.5"/>
+      <path d="M6.5 7.5 Q7.5 9 7.5 10"/>
+      <line x1="7.5" y1="10" x2="7.5" y2="15.5"/>
+    </symbol>
+    <symbol id="icon-scroll" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 5 Q4 3 6 3 Q8 3 8 5 L8 16 Q8 18 6 18 Q4 18 4 16 Q4 14 6 14 L14 14 Q16 14 16 16"/>
+      <line x1="8" y1="5" x2="16" y2="5"/>
+      <path d="M16 5 Q16 3 14 3 Q12 3 12 5"/>
+      <line x1="9.5" y1="8" x2="14.5" y2="8"/>
+      <line x1="9.5" y1="10.5" x2="14.5" y2="10.5"/>
+      <line x1="9.5" y1="13" x2="13" y2="13"/>
+    </symbol>
+    <symbol id="icon-basket" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 10 Q3 16 10 16 Q17 16 17 10 Z"/>
+      <path d="M6 10 Q6 5 10 5 Q14 5 14 10"/>
+      <line x1="3" y1="10" x2="17" y2="10"/>
+      <line x1="7" y1="10" x2="6" y2="16"/>
+      <line x1="10" y1="10" x2="10" y2="16"/>
+      <line x1="13" y1="10" x2="14" y2="16"/>
+      <line x1="4.5" y1="12.5" x2="15.5" y2="12.5"/>
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="10" cy="10" r="3.5"/>
+      <line x1="10" y1="2.5" x2="10" y2="4.5"/>
+      <line x1="10" y1="15.5" x2="10" y2="17.5"/>
+      <line x1="2.5" y1="10" x2="4.5" y2="10"/>
+      <line x1="15.5" y1="10" x2="17.5" y2="10"/>
+      <line x1="4.4" y1="4.4" x2="5.8" y2="5.8"/>
+      <line x1="14.2" y1="14.2" x2="15.6" y2="15.6"/>
+      <line x1="4.4" y1="15.6" x2="5.8" y2="14.2"/>
+      <line x1="14.2" y1="5.8" x2="15.6" y2="4.4"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ═══ NAV ═══ -->
+
+<nav>
+  <button class="nav-brand" onclick="showPage('home')" aria-label="Home">
+    Aboard <span>Halcyon</span>
+  </button>
+  <ul class="nav-links">
+    <li><button onclick="showPage('home')" class="active" id="nav-home">Overview</button></li>
+    <li><button onclick="showPage('day1')" id="nav-day1">Day 1 · Mariner's Cove</button></li>
+    <li><button onclick="showPage('day2')" id="nav-day2">Day 2 · Gull Harbor</button></li>
+    <li><button onclick="showPage('day3')" id="nav-day3">Day 3 · Home Port</button></li>
+    <li><button onclick="showPage('gallery')" id="nav-gallery">Gallery</button></li>
+    <li><button onclick="showPage('kbyg')" id="nav-kbyg">Know Before You Go</button></li>
+  </ul>
+</nav>
+
+<!-- ═══ HOME ═══ -->
+<div class="page active" id="page-home">
+
+  <div class="hero">
+    <picture>
+      <source srcset="assets/images/hero.webp" type="image/webp">
+      <img class="hero-img" src="assets/images/hero.jpg" alt="Halcyon, a sailing catamaran, at anchor in calm water" fetchpriority="high" />
+    </picture>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">A Sailing Voyage</div>
+      <h1 class="hero-title">Aboard<br><em>Halcyon</em></h1>
+      <div class="hero-subtitle">A Sample Two-Night Coastal Sail</div>
+      <div class="hero-meta">
+        <div class="hero-meta-item">
+          <span class="hero-meta-label">Vessel</span>
+          <span class="hero-meta-value">Sailing Catamaran</span>
+        </div>
+        <div class="hero-meta-item">
+          <span class="hero-meta-label">Duration</span>
+          <span class="hero-meta-value">Two Nights · Round Trip</span>
+        </div>
+        <div class="hero-meta-item">
+          <span class="hero-meta-label">Crew</span>
+          <span class="hero-meta-value">You &amp; your crew</span>
+        </div>
+        <div class="hero-meta-item">
+          <span class="hero-meta-label">Waters</span>
+          <span class="hero-meta-value">Coastal sample route</span>
+        </div>
+        <div class="hero-meta-item">
+          <span class="hero-meta-label" id="hero-countdown-label">Cast off</span>
+          <span class="hero-meta-value" id="hero-countdown-value">—</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll" aria-hidden="true">
+      <div class="scroll-line"></div>
+      scroll
+    </div>
+  </div>
+
+  <!-- Route strip -->
+  <div class="route-strip">
+    <div class="route-stop">
+      <div class="route-dot"></div>
+      <div class="route-name">Home Port</div>
+      <div class="route-date">Departure</div>
+    </div>
+    <div class="route-line"></div>
+    <div class="route-stop" role="button" tabindex="0" onclick="showPage('day1')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showPage('day1');}">
+      <div class="route-dot"></div>
+      <div class="route-name">Mariner's Cove</div>
+      <div class="route-date">Day 1</div>
+    </div>
+    <div class="route-line"></div>
+    <div class="route-stop" role="button" tabindex="0" onclick="showPage('day2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showPage('day2');}">
+      <div class="route-dot"></div>
+      <div class="route-name">Gull Harbor</div>
+      <div class="route-date">Day 2</div>
+    </div>
+    <div class="route-line"></div>
+    <div class="route-stop" role="button" tabindex="0" onclick="showPage('day3')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showPage('day3');}">
+      <div class="route-dot"></div>
+      <div class="route-name">Home Port</div>
+      <div class="route-date">Day 3</div>
+    </div>
+  </div>
+
+  <!-- Voyage overview chart — SAMPLE illustration.
+       The original site rendered a real, lat/lon-accurate coastline + route here.
+       For the template this is a simple, generic placeholder: a notional shoreline
+       and a three-stop sample route. Regenerate a real per-trip route map via the
+       tooling in docs/cartography/ (see its README), then drop the result in here. -->
+  <div class="section" style="padding-top: 0; padding-bottom: 3rem;">
+    <div style="max-width: 720px; margin: 0 auto;">
+      <div class="voyage-overview">
+        <figure style="margin: 0;">
+          <svg viewBox="0 0 280 180" role="img" aria-labelledby="voyage-overview-title">
+            <title id="voyage-overview-title">Sample voyage: a two-night, round-trip coastal sail from Home Port to Mariner's Cove to Gull Harbor and back. Illustrative placeholder route.</title>
+            <rect width="280" height="180" fill="#F5EFE0"/>
+            <rect width="280" height="180" fill="url(#lc-grain)"/>
+            <use href="#lc-bay-master"/>
+
+            <text x="120.0" y="58.0" class="lc-water" style="font-size:7px;">Sample Coast</text>
+
+            <!-- Sample leg paths — two outbound legs plus the return run home. -->
+            <path d="M 70.0,40.0 Q 110.0,55.0 150.0,95.0" class="lc-path--overview"/>
+            <path d="M 150.0,95.0 Q 185.0,120.0 215.0,140.0" class="lc-path--overview"/>
+            <path d="M 215.0,140.0 Q 120.0,150.0 70.0,40.0" class="lc-path--overview"/>
+
+            <!-- Stops + labels. -->
+            <circle cx="70.0" cy="40.0" r="2.6" class="lc-marker--overview"/>
+            <text x="66.0" y="41.0" text-anchor="end" class="lc-place">Home Port</text>
+            <circle cx="150.0" cy="95.0" r="2.6" class="lc-marker--overview"/>
+            <text x="154.0" y="93.0" text-anchor="start" class="lc-place">Mariner's Cove</text>
+            <circle cx="215.0" cy="140.0" r="2.6" class="lc-marker--overview"/>
+            <text x="211.0" y="141.0" text-anchor="end" class="lc-place">Gull Harbor</text>
+
+            <use href="#lc-compass" x="14" y="13" width="20" height="23"/>
+
+            <g transform="translate(190.3,170)">
+              <line x1="0" y1="0" x2="81.7" y2="0" stroke="#0B2540" stroke-width="0.5"/>
+              <line x1="0" y1="-2" x2="0" y2="2" stroke="#0B2540" stroke-width="0.5"/>
+              <line x1="81.7" y1="-2" x2="81.7" y2="2" stroke="#0B2540" stroke-width="0.5"/>
+              <text x="40.9" y="-3" class="lc-caption" style="font-size:5.5px;">10 nm</text>
+            </g>
+
+            <text x="184.3" y="172" text-anchor="end" class="lc-caption">Sample route · round trip</text>
+          </svg>
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <!-- About section -->
+  <div class="section" style="background: var(--white);">
+    <div class="about-grid">
+      <div>
+        <div class="section-label">The Voyage</div>
+        <h2 class="section-title">Two nights along <em>a sample coast</em></h2>
+        <p class="section-body">
+          This is a sample voyage — an illustrative two-night sail you can fork and make your own. We cast off from Home Port, reach across open water to the sheltered anchorage at Mariner's Cove, then carry on the next day to the snug town basin at Gull Harbor before turning for home. Swap in your own ports, dates, and distances.
+        </p>
+        <p class="section-body" style="margin-top: 1rem;">
+          Our vessel, <em>Halcyon</em>, is a sailing catamaran — stable, roomy, and easy underway. Replace this with your own boat's name and class; everything on this page is placeholder copy meant to show the format.
+        </p>
+      </div>
+      <div>
+        <div class="section-label">The Crew</div>
+        <h2 class="section-title">You &amp; <em>your crew</em></h2>
+        <div class="crew-grid">
+          <div class="crew-card">
+            <div class="crew-avatar">A</div>
+            <div class="crew-name">Crew One</div>
+          </div>
+          <div class="crew-card">
+            <div class="crew-avatar">B</div>
+            <div class="crew-name">Crew Two</div>
+          </div>
+          <div class="crew-card">
+            <div class="crew-avatar">C</div>
+            <div class="crew-name">Crew Three</div>
+          </div>
+          <div class="crew-card">
+            <div class="crew-avatar">D</div>
+            <div class="crew-name">Crew Four</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stop previews -->
+  <div class="section" style="background: var(--sand); padding-top: 4rem; padding-bottom: 5rem;">
+    <div style="max-width: 1100px; margin: 0 auto;">
+      <div class="section-label">The Itinerary</div>
+      <h2 class="section-title">Three stops, <em>each with its own character</em></h2>
+      <div class="stops-grid">
+        <div class="stop-card">
+          <div class="stop-card-img">
+            <picture>
+              <img src="assets/images/stops/home-port.jpg" alt="A quiet home marina at the start of a sail" loading="lazy">
+            </picture>
+            <div class="stop-card-day">Departure</div>
+          </div>
+          <div class="stop-card-body">
+            <div class="stop-card-name">Home Port</div>
+            <div class="stop-card-meta">Where the voyage begins</div>
+            <div class="stop-card-desc">Provision the galley, stow the gear, and cast off. A sample departure point — replace with your own marina.</div>
+            <div class="stop-card-tags">
+              <span class="tag tag-water">Cast Off</span>
+              <span class="tag tag-food">Provisioning</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stop-card" role="button" tabindex="0" onclick="showPage('day1')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showPage('day1');}">
+          <div class="stop-card-img">
+            <picture>
+              <img src="assets/images/stops/mariners-cove.jpg" alt="A sheltered cove anchorage" loading="lazy">
+            </picture>
+            <div class="stop-card-day">Day 1</div>
+          </div>
+          <div class="stop-card-body">
+            <div class="stop-card-name">Mariner's Cove</div>
+            <div class="stop-card-meta">A sheltered first anchorage</div>
+            <div class="stop-card-desc">A calm, protected cove for the first night out. Swim off the stern, dinner aboard, and a quiet anchorage under the stars — an illustrative stop.</div>
+            <div class="stop-card-tags">
+              <span class="tag tag-water">Swimming</span>
+              <span class="tag tag-food">Dinner Aboard</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stop-card" role="button" tabindex="0" onclick="showPage('day2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showPage('day2');}">
+          <div class="stop-card-img">
+            <picture>
+              <img src="assets/images/stops/gull-harbor.jpg" alt="A small harbor town basin" loading="lazy">
+            </picture>
+            <div class="stop-card-day">Day 2</div>
+          </div>
+          <div class="stop-card-body">
+            <div class="stop-card-name">Gull Harbor</div>
+            <div class="stop-card-meta">A snug harbor town</div>
+            <div class="stop-card-desc">A friendly waterfront village with a tidy town dock, a couple of dockside restaurants, and an easy stroll ashore. A sample destination to make your own.</div>
+            <div class="stop-card-tags">
+              <span class="tag tag-shop">Waterfront Shops</span>
+              <span class="tag tag-food">Dockside Dining</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░ OPTIONAL TEMPLATE FEATURE: Live AIS track ░░
+       If your boat carries an AIS transponder, you can embed a live map of her
+       position here. The original used VesselFinder's embeddable AIS map keyed to
+       the boat's MMSI. To enable it:
+         1. Find your boat's MMSI (9-digit AIS ID).
+         2. Replace the placeholder block below with an <iframe> like:
+            <iframe class="ais-embed-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://www.vesselfinder.com/aismap?mmsi=YOUR_MMSI&show_track=true&lat=YOUR_LAT&lon=YOUR_LON&zoom=11&width=760&height=400&names=true&mt=0&clicktoact=1&lang=en"
+              title="Live AIS position"></iframe>
+       We ship a static placeholder (not a live iframe) so the sample page never
+       hangs on a network call or errors on load for a boat that doesn't exist. -->
+  <div class="ais-section">
+    <div class="ais-card">
+      <div class="ais-card-top">
+        <div class="ais-label">⚓ Optional · Live AIS Track</div>
+        <h2 class="ais-title">Follow <em>Halcyon</em> in real time</h2>
+        <p class="ais-body">
+          Add your boat's AIS MMSI here to show a live track. With a transponder aboard, this card can display her position, speed, heading, and 24-hour wake, updating every few minutes while underway. See the comment in the page source to wire it up.
+        </p>
+      </div>
+      <!-- Static placeholder stands in for the live map in the sample. -->
+      <div class="ais-embed-frame" style="display:flex;align-items:center;justify-content:center;text-align:center;background:var(--navy-mid);color:var(--sand);padding:2rem;">
+        <div>
+          <div style="font-size:2rem;margin-bottom:0.5rem;">🧭</div>
+          <strong>Live AIS map placeholder</strong><br>
+          <span style="opacity:0.8;font-size:0.9rem;">Add your boat's MMSI to enable a live track.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-title">Aboard Halcyon</div>
+    <div class="footer-sub">A Sailing Voyage · Sample Logbook</div>
+  </footer>
+</div>
+
+<!-- ═══ DAY 1: HOME PORT → MARINER'S COVE ═══ -->
+<div class="page" id="page-day1">
+  <div class="day-hero">
+    <picture>
+      <img src="assets/images/stops/mariners-cove.jpg" alt="A sheltered cove anchorage at the end of the first day's sail" loading="lazy">
+    </picture>
+    <div class="day-hero-overlay"></div>
+    <div class="day-hero-content">
+      <div class="day-hero-day">Day 1 · Under Sail</div>
+      <h2 class="day-hero-title">Mariner's Cove</h2>
+      <div class="day-hero-sub">Home Port to a sheltered first anchorage · a sample first leg</div>
+    </div>
+  </div>
+
+  <div class="day-content">
+    <div class="captains-log">
+      <div class="captains-log-label"><svg aria-hidden="true" focusable="false"><use href="#icon-anchor"/></svg> Captain's Log · Day 1</div>
+      <p class="captains-log-entry"><em>(Sample entry — replace with your own.)</em> Cast off from Home Port a little after nine under a light morning breeze, which filled in nicely by midday for an easy reach across to Mariner's Cove. We dropped the hook in the lee of the point, swam off the stern in the afternoon, and cooked dinner aboard as the wind died to a glassy calm. A quiet first night at anchor under a sky full of stars.</p>
+    </div>
+    <div class="plan-divider">The plan we made</div>
+    <div class="callout">
+      <strong>Today's plan:</strong> Provision and cast off from Home Port mid-morning. An easy half-day sail across to the sheltered anchorage at Mariner's Cove. Swim, dinner aboard, and an early night at anchor before the run to Gull Harbor tomorrow.
+    </div>
+    <div class="day-grid">
+      <div class="main-col">
+        <div class="content-section">
+          <div class="content-section-title">
+            <div class="content-icon"><svg aria-hidden="true" focusable="false"><use href="#icon-anchor"/></svg></div>
+            At the Anchorage
+          </div>
+          <div class="track-grid">
+            <div class="track">
+              <div class="track-label water">⛵ On the Water</div>
+              <div class="track-item">
+                <div class="track-item-name">Swim off the stern</div>
+                <div class="track-item-desc">Calm, protected water in the cove makes for an easy afternoon swim. A sample activity — describe your own.</div>
+              </div>
+              <div class="track-item">
+                <div class="track-item-name">Dinghy ashore</div>
+                <div class="track-item-desc">Row or motor the tender to the little beach at the head of the cove for a stretch and a walk.</div>
+              </div>
+              <div class="track-item">
+                <div class="track-item-name">Sundowners on deck</div>
+                <div class="track-item-desc">Settle in for sunset with the anchor light on and dinner on the grill.</div>
+              </div>
+            </div>
+            <div class="track">
+              <div class="track-label shop">🛍 Ashore</div>
+              <div class="track-item">
+                <div class="track-item-name">Cove general store</div>
+                <div class="track-item-desc">A small sample shop for last-minute provisions and ice. Swap in a real one for your trip.</div>
+              </div>
+              <div class="track-item">
+                <div class="track-item-name">Shoreline trail</div>
+                <div class="track-item-desc">A short walking path around the point — good for a leg-stretch before dinner.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-section">
+          <div class="content-section-title">
+            <div class="content-icon"><svg aria-hidden="true" focusable="false"><use href="#icon-dining"/></svg></div>
+            Where to Eat
+          </div>
+          <div class="restaurant-list">
+            <div class="food-group">
+              <div class="food-group-label">Dinner</div>
+              <div class="restaurant">
+                <div class="restaurant-info">
+                  <div class="restaurant-name top">Aboard the boat</div>
+                  <div class="restaurant-tags">
+                    <span class="restaurant-tag access">Onboard</span>
+                    <span class="restaurant-tag vibe">Easy</span>
+                  </div>
+                  <div class="restaurant-meta">Mariner's Cove · Galley &amp; grill</div>
+                  <div class="restaurant-desc">A sample first night at anchor with dinner cooked aboard. List your own spots ashore here when your route calls for them.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar">
+        <div class="weather-card" id="weather-day1">
+          <div class="weather-loading">Loading forecast...</div>
+        </div>
+
+        <div class="sailing-card">
+          <div class="sailing-card-label">⛵ Today's Sail</div>
+          <button class="leg-chart-button" type="button" data-leg="1" aria-label="Expand Day 1 leg chart: Home Port to Mariner's Cove">
+          <div class="leg-chart">
+            <figure style="margin: 0;">
+              <!-- SAMPLE leg chart. Generic placeholder shoreline + a simple route line.
+                   Regenerate a real, lat/lon-accurate leg chart per-trip via docs/cartography/. -->
+              <svg viewBox="0 0 280 180" role="img" aria-labelledby="leg-1-title">
+                <title id="leg-1-title">Day 1 sample sail leg: Home Port to Mariner's Cove. Illustrative placeholder route.</title>
+                <rect width="280" height="180" fill="#F5EFE0"/>
+                <rect width="280" height="180" fill="url(#lc-grain)"/>
+                <use href="#lc-bay-master"/>
+                <path d="M 70,45 Q 120,70 165,120" class="lc-path"/>
+                <circle cx="70" cy="45" r="2.5" class="lc-marker"/>
+                <text x="66" y="41" text-anchor="end" class="lc-place">Home Port</text>
+                <circle cx="165" cy="120" r="4" class="lc-marker--active"/>
+                <text x="171" y="123" class="lc-place lc-place--active">Mariner's Cove</text>
+                <text x="150" y="80" text-anchor="middle" class="lc-water">Sample Coast</text>
+                <use href="#lc-compass" x="14" y="14" width="22" height="25"/>
+                <g transform="translate(225.3,164)">
+                  <line x1="0" y1="0" x2="40.7" y2="0" stroke="#0B2540" stroke-width="0.4"/>
+                  <line x1="0" y1="-2" x2="0" y2="2" stroke="#0B2540" stroke-width="0.4"/>
+                  <line x1="20.4" y1="-1.5" x2="20.4" y2="1.5" stroke="#0B2540" stroke-width="0.4"/>
+                  <line x1="40.7" y1="-2" x2="40.7" y2="2" stroke="#0B2540" stroke-width="0.4"/>
+                  <text x="20.4" y="9" text-anchor="middle" class="lc-landmark">5 nm</text>
+                </g>
+              </svg>
+            </figure>
+          </div>
+          <span class="leg-explore-cue">Tap to explore →</span>
+          </button>
+          <div class="sailing-stats">
+            <div>
+              <div class="sailing-stat-label">From</div>
+              <div class="sailing-stat-value" style="font-size:1rem;">Home Port</div>
+            </div>
+            <div>
+              <div class="sailing-stat-label">Distance</div>
+              <div class="sailing-stat-value">~ nm</div>
+            </div>
+            <div>
+              <div class="sailing-stat-label">Est. Time</div>
+              <div class="sailing-stat-value">Half day</div>
+            </div>
+            <div>
+              <div class="sailing-stat-label">Heading</div>
+              <div class="sailing-stat-value">—</div>
+            </div>
+          </div>
+          <div class="sailing-note">A sample first leg — an easy half-day reach across to the sheltered anchorage. Replace the distance, timing, and heading with your own once your route is set.</div>
+        </div>
+
+        <div class="watch-card">
+          <div class="watch-label">⚓ On the Watch</div>
+          <div class="watch-item">
+            <div class="watch-item-name">Coastal landmarks</div>
+            <div class="watch-item-desc"><span class="watch-tag nautical">Nautical</span>Note the lighthouses, points, and buoys you pass. A sample placeholder — fill in your own.</div>
+          </div>
+          <div class="watch-item">
+            <div class="watch-item-name">Seabirds &amp; wildlife</div>
+            <div class="watch-item-desc"><span class="watch-tag nature">Nature</span>Watch for gulls, ospreys, and the occasional seal hauled out on a marker.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><div class="footer-title">Aboard Halcyon</div><div class="footer-sub">A Sailing Voyage · Sample Logbook</div></footer>
+</div>
+
+<!-- ═══ DAY 2: MARINER'S COVE → GULL HARBOR ═══ -->
+<div class="page" id="page-day2">
+  <div class="day-hero">
+    <picture>
+      <img src="assets/images/stops/gull-harbor.jpg" alt="A small harbor town basin at the end of the second day's sail" loading="lazy">
+    </picture>
+    <div class="day-hero-overlay"></div>
+    <div class="day-hero-content">
+      <div class="day-hero-day">Day 2 · Under Sail</div>
+      <h2 class="day-hero-title">Gull Harbor</h2>
+      <div class="day-hero-sub">Mariner's Cove to a snug harbor town · a sample second leg</div>
+    </div>
+  </div>
+
+  <div class="day-content">
+    <div class="captains-log">
+      <div class="captains-log-label"><svg aria-hidden="true" focusable="false"><use href="#icon-anchor"/></svg> Captain's Log · Day 2</div>
+      <p class="captains-log-entry"><em>(Sample entry — replace with your own.)</em> Weighed anchor at Mariner's Cove after breakfast and had a brisk beam reach most of the way to Gull Harbor. We tied up at the town dock by early afternoon, walked the waterfront, and found a table for dinner ashore as the harbor lights came on. A fine last evening of the sail before the turn for home.</p>
+    </div>
+    <div class="plan-divider">The plan we made</div>
+    <div class="callout">
+      <strong>Today's plan:</strong> An early start out of Mariner's Cove for the run over to Gull Harbor. Tie up at the town dock, explore the waterfront village on foot, and end with dinner ashore. A sample destination — make it your own.
+    </div>
+    <div class="day-grid">
+      <div class="main-col">
+        <div class="content-section">
+          <div class="content-section-title">
+            <div class="content-icon"><svg aria-hidden="true" focusable="false"><use href="#icon-anchor"/></svg></div>
+            Around Gull Harbor
+          </div>
+          <div class="track-grid">
+            <div class="track">
+              <div class="track-label water">⛵ On the Water &amp; Dockside</div>
+              <div class="track-item">
+                <div class="track-item-name">Town dock &amp; waterfront</div>
+                <div class="track-item-desc">A tidy guest dock right in the heart of the village. A sample stop — describe your real harbor here.</div>
+              </div>
+              <div class="track-item">
+                <div class="track-item-name">Harbor walk</div>
+                <div class="track-item-desc">An easy stroll along the basin past the working boats and the chandlery.</div>
+              </div>
+            </div>
+            <div class="track">
+              <div class="track-label shop">🛍 Ashore</div>
+              <div class="track-item">
+                <div class="track-item-name">Waterfront shops</div>
+                <div class="track-item-desc">A short row of sample shops and galleries along the main street. Swap in your own finds.</div>
+              </div>
+              <div class="track-item">
+                <div class="track-item-name">Local market</div>
+                <div class="track-item-desc">A small grocer for topping up provisions before the turn for home.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-section">
+          <div class="content-section-title">
+            <div class="content-icon"><svg aria-hidden="true" focusable="false"><use href="#icon-dining"/></svg></div>
+            Where to Eat
+          </div>
+          <div class="restaurant-list">
+            <div class="food-group">
+              <div class="food-group-label">Dinner</div>
+              <div class="restaurant">
+                <div class="restaurant-info">
+                  <div class="restaurant-name top">The Dockside Table</div>
+                  <div class="restaurant-tags">
+                    <span class="restaurant-tag access">Walkable</span>
+                    <span class="restaurant-tag vibe">Smart-casual</span>
+                  </div>
+                  <div class="restaurant-meta">Gull Harbor waterfront · $$ · Sample listing</div>
+                  <div class="restaurant-desc">An illustrative dockside restaurant a short walk from the town dock. Replace with the real places on your route, with links and hours.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar">
+        <div class="weather-card" id="weather-day2">
+          <div class="weather-loading">Loading forecast...</div>
+        </div>
+
+        <div class="sailing-card">
+          <div class="sailing-card-label">⛵ Today's Sail</div>
+          <button class="leg-chart-button" type="button" data-leg="2" aria-label="Expand Day 2 leg chart: Mariner's Cove to Gull Harbor">
+          <div class="leg-chart">
+            <figure style="margin: 0;">
+              <!-- SAMPLE leg chart. Generic placeholder shoreline + a simple route line.
+                   Regenerate a real, lat/lon-accurate leg chart per-trip via docs/cartography/. -->
+              <svg viewBox="0 0 280 180" role="img" aria-labelledby="leg-2-title">
+                <title id="leg-2-title">Day 2 sample sail leg: Mariner's Cove to Gull Harbor. Illustrative placeholder route.</title>
+                <rect width="280" height="180" fill="#F5EFE0"/>
+                <rect width="280" height="180" fill="url(#lc-grain)"/>
+                <use href="#lc-bay-master"/>
+                <path d="M 80,60 Q 130,90 200,130" class="lc-path"/>
+                <circle cx="80" cy="60" r="2.5" class="lc-marker"/>
+                <text x="76" y="56" text-anchor="end" class="lc-place">Mariner's Cove</text>
+                <circle cx="200" cy="130" r="4" class="lc-marker--active"/>
+                <text x="196" y="133" text-anchor="end" class="lc-place lc-place--active">Gull Harbor</text>
+                <text x="150" y="92" text-anchor="middle" class="lc-water">Sample Coast</text>
+                <use href="#lc-compass" x="14" y="14" width="22" height="25"/>
+                <g transform="translate(225.3,164)">
+                  <line x1="0" y1="0" x2="40.7" y2="0" stroke="#0B2540" stroke-width="0.4"/>
+                  <line x1="0" y1="-2" x2="0" y2="2" stroke="#0B2540" stroke-width="0.4"/>
+                  <line x1="20.4" y1="-1.5" x2="20.4" y2="1.5" stroke="#0B2540" stroke-width="0.4"/>
+                  <line x1="40.7" y1="-2" x2="40.7" y2="2" stroke="#0B2540" stroke-width="0.4"/>
+                  <text x="20.4" y="9" text-anchor="middle" class="lc-landmark">5 nm</text>
+                </g>
+              </svg>
+            </figure>
+          </div>
+          <span class="leg-explore-cue">Tap to explore →</span>
+          </button>
+          <div class="sailing-stats">
+            <div>
+              <div class="sailing-stat-label">From</div>
+              <div class="sailing-stat-value" style="font-size:1rem;">Mariner's Cove</div>
+            </div>
+            <div>
+              <div class="sailing-stat-label">Distance</div>
+              <div class="sailing-stat-value">~ nm</div>
+            </div>
+            <div>
+              <div class="sailing-stat-label">Est. Time</div>
+              <div class="sailing-stat-value">Half day</div>
+            </div>
+            <div>
+              <div class="sailing-stat-label">Heading</div>
+              <div class="sailing-stat-value">—</div>
+            </div>
+          </div>
+          <div class="sailing-note">A sample second leg into the harbor town. Fill in your own distance, timing, and heading once your route is planned.</div>
+        </div>
+
+        <div class="watch-card">
+          <div class="watch-label">⚓ On the Watch</div>
+          <div class="watch-item">
+            <div class="watch-item-name">Harbor approach</div>
+            <div class="watch-item-desc"><span class="watch-tag nautical">Nautical</span>Mind the channel markers on the way in. A sample placeholder — note your own.</div>
+          </div>
+          <div class="watch-item">
+            <div class="watch-item-name">Passing traffic</div>
+            <div class="watch-item-desc"><span class="watch-tag nautical">Nautical</span>Watch for ferries and working boats sharing the harbor entrance.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><div class="footer-title">Aboard Halcyon</div><div class="footer-sub">A Sailing Voyage · Sample Logbook</div></footer>
+</div>
+
+<div class="page" id="page-day3">
+  <div class="day-hero">
+    <picture>
+      <img src="assets/images/stops/home-port.jpg" alt="A quiet home marina at the end of the sail home" loading="lazy">
+    </picture>
+    <div class="day-hero-overlay"></div>
+    <div class="day-hero-content">
+      <div class="day-hero-day">Day 3 · Under Sail</div>
+      <h2 class="day-hero-title">Home Port</h2>
+      <div class="day-hero-sub">Gull Harbor back to the home dock · a sample sail home</div>
+    </div>
+  </div>
+
+  <div class="day-content">
+    <div class="captains-log">
+      <div class="captains-log-label"><svg aria-hidden="true" focusable="false"><use href="#icon-anchor"/></svg> Captain's Log · Day 3</div>
+      <p class="captains-log-entry"><em>(Sample entry — replace with your own.)</em> Slipped the lines at Gull Harbor after a slow breakfast and pointed the bow for home. A steady following breeze carried us most of the way, and we ghosted the last mile under a gentle sky. Tied up at the home dock by mid-afternoon, hosed off the salt, and toasted a fine little voyage. A quiet, satisfying turn for home.</p>
+    </div>
+    <div class="plan-divider">The plan we made</div>
+    <div class="callout">
+      <strong>Today's plan:</strong> A relaxed departure from Gull Harbor for the run back to Home Port. Stow the gear underway, make the home dock by mid-afternoon, and close out the voyage. A sample return leg — make it your own.
+    </div>
+    <div class="day-grid">
+      <div class="main-col">
+        <div class="content-section">
+          <div class="content-section-title">
+            <div class="content-icon"><svg aria-hidden="true" focusable="false"><use href="#icon-anchor"/></svg></div>
+            Closing the Loop
+          </div>
+          <div class="track-grid">
+            <div class="track">
+              <div class="track-label water">⛵ On the Water &amp; Dockside</div>
+              <div class="track-item">
+                <div class="track-item-name">The sail home</div>
+                <div class="track-item-desc">A straightforward return leg back to the home dock. A sample run — describe your own passage here.</div>
+              </div>
+              <div class="track-item">
+                <div class="track-item-name">Stow &amp; tidy underway</div>
+                <div class="track-item-desc">Flake the sails, coil the lines, and square the boat away before you reach the slip.</div>
+              </div>
+            </div>
+            <div class="track">
+              <div class="track-label shop">🛍 Ashore</div>
+              <div class="track-item">
+                <div class="track-item-name">Back at the marina</div>
+                <div class="track-item-desc">Settle up, rinse the gear, and unload. A sample wrap-up — swap in your own home base.</div>
+              </div>
+              <div class="track-item">
+                <div class="track-item-name">A toast to the trip</div>
+                <div class="track-item-desc">A last drink at the dock to mark the end of the voyage before heading home.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-section">
+          <div class="content-section-title">
+            <div class="content-icon"><svg aria-hidden="true" focusable="false"><use href="#icon-dining"/></svg></div>
+            Where to Eat
+          </div>
+          <div class="restaurant-list">
+            <div class="food-group">
+              <div class="food-group-label">Dinner</div>
+              <div class="restaurant">
+                <div class="restaurant-info">
+                  <div class="restaurant-name top">The Home Dock Grill</div>
+                  <div class="restaurant-tags">
+                    <span class="restaurant-tag access">Walkable</span>
+                    <span class="restaurant-tag vibe">Casual</span>
+                  </div>
+                  <div class="restaurant-meta">Home Port marina · $$ · Sample listing</div>
+                  <div class="restaurant-desc">An illustrative spot at the home marina to close out the trip. Replace with the real places near your home port, with links and hours.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar">
+        <div class="weather-card" id="weather-day3">
+          <div class="weather-loading">Loading forecast...</div>
+        </div>
+
+        <div class="sailing-card">
+          <div class="sailing-card-label">⛵ Today's Sail</div>
+          <button class="leg-chart-button" type="button" data-leg="3" aria-label="Expand Day 3 leg chart: Gull Harbor to Home Port">
+          <div class="leg-chart">
+            <figure style="margin: 0;">
+              <!-- SAMPLE leg chart. Generic placeholder shoreline + a simple route line.
+                   Regenerate a real, lat/lon-accurate leg chart per-trip via docs/cartography/. -->
+              <svg viewBox="0 0 280 180" role="img" aria-labelledby="leg-3-title">
+                <title id="leg-3-title">Day 3 sample sail leg: Gull Harbor to Home Port. Illustrative placeholder route.</title>
+                <rect width="280" height="180" fill="#F5EFE0"/>
+                <rect width="280" height="180" fill="url(#lc-grain)"/>
+                <use href="#lc-bay-master"/>
+                <path d="M 200,130 Q 130,90 80,60" class="lc-path"/>
+                <circle cx="200" cy="130" r="2.5" class="lc-marker"/>
+                <text x="196" y="133" text-anchor="end" class="lc-place">Gull Harbor</text>
+                <circle cx="80" cy="60" r="4" class="lc-marker--active"/>
+                <text x="76" y="56" text-anchor="end" class="lc-place lc-place--active">Home Port</text>
+                <text x="150" y="92" text-anchor="middle" class="lc-water">Sample Coast</text>
+                <use href="#lc-compass" x="14" y="14" width="22" height="25"/>
+                <g transform="translate(225.3,164)">
+                  <line x1="0" y1="0" x2="40.7" y2="0" stroke="#0B2540" stroke-width="0.4"/>
+                  <line x1="0" y1="-2" x2="0" y2="2" stroke="#0B2540" stroke-width="0.4"/>
+                  <line x1="20.4" y1="-1.5" x2="20.4" y2="1.5" stroke="#0B2540" stroke-width="0.4"/>
+                  <line x1="40.7" y1="-2" x2="40.7" y2="2" stroke="#0B2540" stroke-width="0.4"/>
+                  <text x="20.4" y="9" text-anchor="middle" class="lc-landmark">5 nm</text>
+                </g>
+              </svg>
+            </figure>
+          </div>
+          <span class="leg-explore-cue">Tap to explore →</span>
+          </button>
+          <div class="sailing-stats">
+            <div>
+              <div class="sailing-stat-label">From</div>
+              <div class="sailing-stat-value" style="font-size:1rem;">Gull Harbor</div>
+            </div>
+            <div>
+              <div class="sailing-stat-label">Distance</div>
+              <div class="sailing-stat-value">~ nm</div>
+            </div>
+            <div>
+              <div class="sailing-stat-label">Est. Time</div>
+              <div class="sailing-stat-value">Half day</div>
+            </div>
+            <div>
+              <div class="sailing-stat-label">Heading</div>
+              <div class="sailing-stat-value">—</div>
+            </div>
+          </div>
+          <div class="sailing-note">A sample return leg back to the home dock. Fill in your own distance, timing, and heading once your route is planned.</div>
+        </div>
+
+        <div class="watch-card">
+          <div class="watch-label">⚓ On the Watch</div>
+          <div class="watch-item">
+            <div class="watch-item-name">Home approach</div>
+            <div class="watch-item-desc"><span class="watch-tag nautical">Nautical</span>Mind the channel markers on the way back in. A sample placeholder — note your own.</div>
+          </div>
+          <div class="watch-item">
+            <div class="watch-item-name">Dock traffic</div>
+            <div class="watch-item-desc"><span class="watch-tag nautical">Nautical</span>Watch for boats maneuvering in the fairway as you make your slip.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><div class="footer-title">Aboard Halcyon</div><div class="footer-sub">A Sailing Voyage · Sample Logbook</div></footer>
+</div>
+
+<!-- ═══ KNOW BEFORE YOU GO ═══ -->
+<div class="page" id="page-kbyg">
+  <div style="background: var(--navy); padding: 6rem 4rem 4rem; margin-top: 0;">
+    <div style="max-width: 700px;">
+      <div class="hero-eyebrow">Know Before You Go</div>
+      <h2 class="hero-title" style="font-size: clamp(2.5rem, 5vw, 4rem);">Everything you need<br><em>before you cast off</em></h2>
+      <p style="color: rgba(245,239,224,0.6); font-size:1rem; margin-top: 1rem; line-height: 1.7;">A sample reference page. Use it for the practical details of your own voyage — the boat, the waters, what to pack, what to expect aboard.</p>
+    </div>
+  </div>
+
+  <div class="section" style="max-width: 1100px; margin: 0 auto;">
+    <div class="kbyg-grid">
+      <div class="kbyg-card">
+        <div class="kbyg-card-icon">⛵</div>
+        <div class="kbyg-card-title">The Boat — Halcyon</div>
+        <div class="kbyg-card-body">
+          <em>(Sample card — replace with your boat's details.)</em><br><br>
+          <strong>Halcyon</strong> is a sailing catamaran — two hulls for the stability of a platform rather than the roll of a monohull. Roomy, easy underway, and comfortable at anchor.<br><br>
+          Expect: comfortable cabins each with a private head, a full galley, a wide cockpit for dining, and open deck space. Fill in your own boat's class, length, berths, and features here.<br><br>
+          <strong>The crew:</strong> describe who's aboard and who has the helm — your captain, your crew, or yourselves.
+        </div>
+      </div>
+
+      <div class="kbyg-card">
+        <div class="kbyg-card-icon">🌊</div>
+        <div class="kbyg-card-title">The Cruising Area</div>
+        <div class="kbyg-card-body">
+          <em>(Sample card — replace with your own waters.)</em><br><br>
+          <strong>Temperatures:</strong> note the typical daytime and overnight range for your season, and the water temperature if you plan to swim.<br><br>
+          <strong>Wind:</strong> the prevailing direction and strength, and the best time of day to sail.<br><br>
+          <strong>Weather watch:</strong> any local patterns to plan around — afternoon storms, fog, tide gates.<br><br>
+          <strong>Tides &amp; marinas:</strong> the tidal range, a sample home marina, and the harbors you'll call at along the way.
+        </div>
+      </div>
+
+      <div class="kbyg-card">
+        <div class="kbyg-card-icon">🧳</div>
+        <div class="kbyg-card-title">What to Pack</div>
+        <div class="kbyg-card-body">
+          <ul>
+            <li>Non-slip boat shoes (no black soles)</li>
+            <li>Layers — mornings and evenings on the water run cool</li>
+            <li>Polarized sunglasses (essential)</li>
+            <li>High-SPF sunscreen — water amplifies UV</li>
+            <li>Light rain jacket / windbreaker</li>
+            <li>One "dinner out" outfit per stop</li>
+            <li>Motion-sickness remedy if needed</li>
+            <li>Small soft bag — easier in cabins than hard luggage</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><div class="footer-title">Aboard Halcyon</div><div class="footer-sub">A Sailing Voyage · Sample Logbook</div></footer>
+</div>
+
+<!-- ═══ GALLERY ═══
+     Crew photos, grouped by day. The grid + lightbox are rendered from the
+     GALLERY manifest in the script block; #gallery-root is filled at load. -->
+<div class="page" id="page-gallery">
+  <div class="gallery-header">
+    <div class="gallery-header-eyebrow">Aboard Halcyon · Sample Logbook</div>
+    <h2 class="gallery-header-title">The Gallery</h2>
+    <p class="gallery-header-sub">Photos from the voyage, added as it unfolds. Tap any photo to view it full size. (Sample photos — replace with your own.)</p>
+  </div>
+  <div class="day-content">
+    <div id="gallery-root" class="gallery-root"></div>
+  </div>
+  <footer><div class="footer-title">Aboard Halcyon</div><div class="footer-sub">A Sailing Voyage · Sample Logbook</div></footer>
+</div>
+
+<!-- Day 1 modal: Home Port → Mariner's Cove (sample). The original site inlined a
+     faithful OSM-traced coastline + editorial callouts here; for the template this is
+     a simple placeholder chart with generic callouts. Regenerate per-trip via docs/cartography/. -->
+<template id="leg-modal-day-1">
+  <div class="leg-modal-titlebar">
+    <h2 class="leg-modal-title" id="leg-modal-title-1">Day 1 · Home Port <em>→</em> Mariner's Cove <span style="opacity:0.6;">· sample leg</span></h2>
+    <button class="leg-modal-close" type="button" aria-label="Close">✕</button>
+  </div>
+  <div class="leg-modal-body">
+    <div class="leg-modal-chart">
+      <svg viewBox="0 0 280 180" role="img" aria-label="Day 1 sample sail leg with numbered callouts">
+        <rect width="280" height="180" fill="#F5EFE0"/>
+        <rect width="280" height="180" fill="url(#lc-grain)"/>
+        <use href="#lc-bay-master"/>
+        <path d="M 70,45 Q 120,70 165,120" class="lc-path" style="stroke-dashoffset: 0;"/>
+        <g class="leg-markers">
+          <g class="leg-marker" transform="translate(70, 45)"><circle r="6"/><text y="0">1</text></g>
+          <g class="leg-marker" transform="translate(118, 67)"><circle r="6"/><text y="0">2</text></g>
+          <g class="leg-marker" transform="translate(165, 120)"><circle r="6"/><text y="0">3</text></g>
+        </g>
+      </svg>
+    </div>
+    <div class="leg-modal-divider" aria-hidden="true"></div>
+    <ol class="leg-callouts">
+      <li class="leg-callout">
+        <span class="leg-callout-numeral" aria-hidden="true">1</span>
+        <div>
+          <h3 class="leg-callout-name">Home Port departure</h3>
+          <p class="leg-callout-body">A sample departure point — cast off mid-morning on flat water. Replace this with a real landmark and a few sentences about leaving your home marina.</p>
+        </div>
+      </li>
+      <li class="leg-callout">
+        <span class="leg-callout-numeral" aria-hidden="true">2</span>
+        <div>
+          <h3 class="leg-callout-name">Midway point</h3>
+          <p class="leg-callout-body">An illustrative marker along the leg — a passing light, a headland, or a buoy. Add your own notable feature and a short note here.</p>
+        </div>
+      </li>
+      <li class="leg-callout">
+        <span class="leg-callout-numeral" aria-hidden="true">3</span>
+        <div>
+          <h3 class="leg-callout-name">Mariner's Cove arrival</h3>
+          <p class="leg-callout-body">Day's-end into a sheltered sample anchorage. Swap in your real first stop and what it's like to arrive.</p>
+        </div>
+      </li>
+    </ol>
+    <svg class="leg-modal-flourish" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1"/>
+      <path d="M 12 3 L 13.5 12 L 12 21 L 10.5 12 Z" fill="currentColor"/>
+      <path d="M 3 12 L 12 13.5 L 21 12 L 12 10.5 Z" fill="currentColor" opacity="0.4"/>
+    </svg>
+  </div>
+</template>
+
+<!-- Day 2 modal: Mariner's Cove → Gull Harbor (sample). Placeholder chart + generic callouts. -->
+<template id="leg-modal-day-2">
+  <div class="leg-modal-titlebar">
+    <h2 class="leg-modal-title" id="leg-modal-title-2">Day 2 · Mariner's Cove <em>→</em> Gull Harbor <span style="opacity:0.6;">· sample leg</span></h2>
+    <button class="leg-modal-close" type="button" aria-label="Close">✕</button>
+  </div>
+  <div class="leg-modal-body">
+    <div class="leg-modal-chart">
+      <svg viewBox="0 0 280 180" role="img" aria-label="Day 2 sample sail leg with numbered callouts">
+        <rect width="280" height="180" fill="#F5EFE0"/>
+        <rect width="280" height="180" fill="url(#lc-grain)"/>
+        <use href="#lc-bay-master"/>
+        <path d="M 80,60 Q 130,90 200,130" class="lc-path" style="stroke-dashoffset: 0;"/>
+        <g class="leg-markers">
+          <g class="leg-marker" transform="translate(80, 60)"><circle r="6"/><text y="0">1</text></g>
+          <g class="leg-marker" transform="translate(140, 96)"><circle r="6"/><text y="0">2</text></g>
+          <g class="leg-marker" transform="translate(200, 130)"><circle r="6"/><text y="0">3</text></g>
+        </g>
+      </svg>
+    </div>
+    <div class="leg-modal-divider" aria-hidden="true"></div>
+    <ol class="leg-callouts">
+      <li class="leg-callout">
+        <span class="leg-callout-numeral" aria-hidden="true">1</span>
+        <div>
+          <h3 class="leg-callout-name">Mariner's Cove departure</h3>
+          <p class="leg-callout-body">Weigh anchor after breakfast for the run over to Gull Harbor. A sample starting point — describe your own.</p>
+        </div>
+      </li>
+      <li class="leg-callout">
+        <span class="leg-callout-numeral" aria-hidden="true">2</span>
+        <div>
+          <h3 class="leg-callout-name">Midway point</h3>
+          <p class="leg-callout-body">An illustrative marker along the second leg. Add a passing feature and a short note of your own.</p>
+        </div>
+      </li>
+      <li class="leg-callout">
+        <span class="leg-callout-numeral" aria-hidden="true">3</span>
+        <div>
+          <h3 class="leg-callout-name">Gull Harbor arrival</h3>
+          <p class="leg-callout-body">Into a snug sample harbor town and the guest dock. Swap in your real destination and the feeling of tying up.</p>
+        </div>
+      </li>
+    </ol>
+    <svg class="leg-modal-flourish" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1"/>
+      <path d="M 12 3 L 13.5 12 L 12 21 L 10.5 12 Z" fill="currentColor"/>
+      <path d="M 3 12 L 12 13.5 L 21 12 L 12 10.5 Z" fill="currentColor" opacity="0.4"/>
+    </svg>
+  </div>
+</template>
+
+<!-- Day 3 modal: Gull Harbor → Home Port (sample). Placeholder chart + generic callouts. -->
+<template id="leg-modal-day-3">
+  <div class="leg-modal-titlebar">
+    <h2 class="leg-modal-title" id="leg-modal-title-3">Day 3 · Gull Harbor <em>→</em> Home Port <span style="opacity:0.6;">· sample leg</span></h2>
+    <button class="leg-modal-close" type="button" aria-label="Close">✕</button>
+  </div>
+  <div class="leg-modal-body">
+    <div class="leg-modal-chart">
+      <svg viewBox="0 0 280 180" role="img" aria-label="Day 3 sample sail leg with numbered callouts">
+        <rect width="280" height="180" fill="#F5EFE0"/>
+        <rect width="280" height="180" fill="url(#lc-grain)"/>
+        <use href="#lc-bay-master"/>
+        <path d="M 200,130 Q 130,90 80,60" class="lc-path" style="stroke-dashoffset: 0;"/>
+        <g class="leg-markers">
+          <g class="leg-marker" transform="translate(200, 130)"><circle r="6"/><text y="0">1</text></g>
+          <g class="leg-marker" transform="translate(140, 96)"><circle r="6"/><text y="0">2</text></g>
+          <g class="leg-marker" transform="translate(80, 60)"><circle r="6"/><text y="0">3</text></g>
+        </g>
+      </svg>
+    </div>
+    <div class="leg-modal-divider" aria-hidden="true"></div>
+    <ol class="leg-callouts">
+      <li class="leg-callout">
+        <span class="leg-callout-numeral" aria-hidden="true">1</span>
+        <div>
+          <h3 class="leg-callout-name">Gull Harbor departure</h3>
+          <p class="leg-callout-body">Slip the lines after breakfast and point the bow for home. A sample starting point — describe your own.</p>
+        </div>
+      </li>
+      <li class="leg-callout">
+        <span class="leg-callout-numeral" aria-hidden="true">2</span>
+        <div>
+          <h3 class="leg-callout-name">Midway point</h3>
+          <p class="leg-callout-body">An illustrative marker along the run home. Add a passing feature and a short note of your own.</p>
+        </div>
+      </li>
+      <li class="leg-callout">
+        <span class="leg-callout-numeral" aria-hidden="true">3</span>
+        <div>
+          <h3 class="leg-callout-name">Home Port arrival</h3>
+          <p class="leg-callout-body">Back to the home dock and the end of the voyage. Swap in your real home port and the feeling of tying up.</p>
+        </div>
+      </li>
+    </ol>
+    <svg class="leg-modal-flourish" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1"/>
+      <path d="M 12 3 L 13.5 12 L 12 21 L 10.5 12 Z" fill="currentColor"/>
+      <path d="M 3 12 L 12 13.5 L 21 12 L 12 10.5 Z" fill="currentColor" opacity="0.4"/>
+    </svg>
+  </div>
+</template>
+
+<!-- Leg-chart modal shell (issue #28). Per-leg <template> blocks below
+     are cloned into .leg-modal-inner on open. Native <dialog> handles
+     focus trap, ESC, inert background, and aria-modal. -->
+<dialog id="leg-modal" aria-labelledby="leg-modal-title">
+  <div class="leg-modal-inner"></div>
+</dialog>
+
+<!-- Gallery lightbox. Same native-<dialog> approach as #leg-modal: ESC, focus
+     trap and inert background are handled by the platform; backdrop-click,
+     close button, arrow keys and prev/next route through the script below. -->
+<dialog id="lightbox" aria-label="Photo viewer">
+  <figure class="lightbox-figure">
+    <div class="lightbox-imgwrap">
+      <img class="lightbox-img" src="" alt="">
+      <button class="lightbox-close" type="button" aria-label="Close viewer">✕</button>
+      <button class="lightbox-nav lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+      <button class="lightbox-nav lightbox-next" type="button" aria-label="Next photo">›</button>
+    </div>
+    <figcaption class="lightbox-cap"></figcaption>
+  </figure>
+</dialog>
+
+<script>
+  // Entrance animation for editorial nautical charts (issue #16).
+  // Adds .is-visible to .leg-chart elements when they scroll into view,
+  // which triggers the CSS stroke-dashoffset transition on the leg path.
+  // .voyage-overview and .voyage-complete are excluded — their solid styles
+  // shouldn't animate via this mechanism.
+  (function chartEntrance() {
+    var charts = document.querySelectorAll('.leg-chart');
+    if (!charts.length) return;
+    if (!('IntersectionObserver' in window)) {
+      // Fallback for ancient browsers — show everything immediately
+      charts.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.25 });
+    charts.forEach(function (el) { io.observe(el); });
+  })();
+
+// ── Page routing ──
+// All pages are siblings inside <body>. We toggle .active and sync
+// location.hash so URLs are deep-linkable and the back button works.
+const VALID_PAGES = ['home', 'day1', 'day2', 'day3', 'kbyg', 'gallery'];
+
+// ── Trip date awareness ──
+// Used both for the auto-route-to-today landing and the today-dot in the nav.
+// SAMPLE: there are no real trip dates, so this map is intentionally empty — the
+// auto-route-to-today and today-dot simply never fire. For a real trip, add an
+// entry per day page (e.g. day1: '2026-06-11') so the site can land on "today."
+const TRIP_DATES = {};
+const DAY_NAMES = {
+  day1: "Mariner's Cove", day2: 'Gull Harbor', day3: 'Home Port',
+};
+const DAY_ORDER = ['day1', 'day2', 'day3'];
+
+// ── Weather targets, keyed by pageId ──
+// Declared up here so loadWeatherForPage (hoisted) can read it when
+// renderPage fires it during the initial-route. Lookup-by-page.
+//
+// HOW THE WEATHER MODULE WORKS (for real trips):
+//   • A day with NO `recorded` block fetches a LIVE forecast from Open-Meteo for
+//     its lat/lon/date and renders a "Weather" card.
+//   • Once a day is behind you, freeze it: add a `recorded` block (temps/sun/wind +
+//     a short note) and the card renders statically as "Recorded" with ZERO network.
+//   • `noaaStation` adds a NOAA high/low tide row; leave it null to skip the tide call.
+//
+// SAMPLE: both days carry a `recorded` block with illustrative numbers so the page
+// renders the card format WITHOUT making any live network call for fictional
+// coordinates (which would hang or error). noaaStation is null for the same reason.
+// Replace these with your own — and drop the `recorded` block on upcoming days to go live.
+const weatherTargets = {
+  day1: { id: 'weather-day1', lat: 0, lon: 0, date: 'Day 1', label: "Mariner's Cove", noaaStation: null,
+    recorded: { high: 74, low: 61, icon: '⛅', desc: 'Sample — partly cloudy, light breeze', wind: 10, sunrise: '6:02 AM', sunset: '8:14 PM',
+      note: { icon: '⛵', text: 'Sample recorded card — an easy reach across to the anchorage in a light afternoon breeze. Replace with your own.' } } },
+  day2: { id: 'weather-day2', lat: 0, lon: 0, date: 'Day 2', label: 'Gull Harbor', noaaStation: null,
+    recorded: { high: 72, low: 60, icon: '☀️', desc: 'Sample — sunny, fresh breeze', wind: 14, sunrise: '6:03 AM', sunset: '8:15 PM',
+      note: { icon: '⛵', text: 'Sample recorded card — a brisk beam reach into the harbor town. Replace with your own.' } } },
+  day3: { id: 'weather-day3', lat: 0, lon: 0, date: 'Day 3', label: 'Home Port', noaaStation: null,
+    recorded: { high: 73, low: 60, icon: '⛅', desc: 'Sample — fair, following breeze', wind: 11, sunrise: '6:04 AM', sunset: '8:16 PM',
+      note: { icon: '⛵', text: 'Sample recorded card — a steady following breeze for the sail home. Replace with your own.' } } },
+};
+const weatherLoaded = new Set();
+
+function getTodayPageId() {
+  // toLocaleDateString('en-CA') yields a local-tz YYYY-MM-DD without UTC drift.
+  const todayStr = new Date().toLocaleDateString('en-CA');
+  return Object.keys(TRIP_DATES).find(k => TRIP_DATES[k] === todayStr) || null;
+}
+const todayPageId = getTodayPageId();
+
+// Stamp the amber today-dot on the matching nav button once at load — purely
+// decorative; the auto-route below is what actually carries the user there.
+if (todayPageId) {
+  const btn = document.getElementById('nav-' + todayPageId);
+  if (btn) btn.classList.add('nav-today');
+}
+
+// Injects the prev/next subnav just before each day-page footer. Idempotent —
+// safe to call on every navigation; existing subnavs are removed first.
+function injectDaySubnav(pageId) {
+  const pageEl = document.getElementById('page-' + pageId);
+  if (!pageEl) return;
+  pageEl.querySelectorAll('.day-subnav').forEach(el => el.remove());
+  const idx = DAY_ORDER.indexOf(pageId);
+  if (idx === -1) return;
+  const prev = DAY_ORDER[idx - 1] || null;
+  const next = DAY_ORDER[idx + 1] || null;
+  const footer = pageEl.querySelector('footer');
+  if (!footer) return;
+  const nav = document.createElement('div');
+  nav.className = 'day-subnav';
+  nav.innerHTML =
+    (prev ? `<button class="day-subnav-btn" onclick="showPage('${prev}')">← ${DAY_NAMES[prev]}</button>` : '<span></span>') +
+    `<span class="day-subnav-center">${idx + 1} of ${DAY_ORDER.length}</span>` +
+    (next ? `<button class="day-subnav-btn" onclick="showPage('${next}')">${DAY_NAMES[next]} →</button>` : '<span></span>');
+  footer.before(nav);
+}
+
+function renderPage(id) {
+  if (!VALID_PAGES.includes(id)) id = 'home';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+  const pageEl = document.getElementById('page-' + id);
+  if (pageEl) pageEl.classList.add('active');
+  const navBtn = document.getElementById('nav-' + id);
+  if (navBtn) navBtn.classList.add('active');
+  window.scrollTo(0, 0);
+  if (id.startsWith('day')) {
+    loadWeatherForPage(id);   // lazy — fetches only on first visit per page
+    injectDaySubnav(id);
+  }
+}
+
+function showPage(id) {
+  // Setting hash triggers hashchange, which calls renderPage.
+  // If we're already on the target hash, force a render anyway.
+  const newHash = '#' + id;
+  if (location.hash === newHash) {
+    renderPage(id);
+  } else {
+    location.hash = newHash;
+  }
+}
+
+window.addEventListener('hashchange', () => {
+  const id = location.hash.replace(/^#/, '') || 'home';
+  renderPage(id);
+});
+
+// Initial render — auto-navigate to today's page if the date is within the trip
+// (per TRIP_DATES; never fires in the sample, where TRIP_DATES is empty). An explicit
+// #hash in the URL always wins so deep-links keep working during the trip.
+const _initialHash = location.hash.replace(/^#/, '');
+const _initialPage = _initialHash || (todayPageId ? todayPageId : 'home');
+if (!_initialHash && todayPageId) history.replaceState(null, '', '#' + todayPageId);
+renderPage(_initialPage);
+
+// ── Hero countdown ──
+// Phase-aware ticker on the hero's 5th meta item. With real TRIP_DATES (a start
+// date keyed day1 and an end date keyed at the last day) it shows "in N days" /
+// "Tomorrow" pre-trip, "Day N of M" during, and "Complete" after — daily
+// resolution, no setInterval, ET-anchored via -04:00.
+// SAMPLE: TRIP_DATES is empty, so there's nothing to count down to — we just show a
+// neutral placeholder. Populate TRIP_DATES (first + last day) to activate the ticker.
+function renderHeroCountdown() {
+  const labelEl = document.getElementById('hero-countdown-label');
+  const valueEl = document.getElementById('hero-countdown-value');
+  if (!labelEl || !valueEl) return;
+  const tripStart = TRIP_DATES[DAY_ORDER[0]];
+  const tripEnd = TRIP_DATES[DAY_ORDER[DAY_ORDER.length - 1]];
+  // No dates set (sample / not-yet-scheduled trip) → neutral placeholder, no math.
+  if (!tripStart || !tripEnd) {
+    labelEl.textContent = 'Voyage';
+    valueEl.textContent = 'Sample';
+    return;
+  }
+  const todayET = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const MS_PER_DAY = 1000 * 60 * 60 * 24;
+  if (todayET < tripStart) {
+    const start = new Date(tripStart + 'T00:00:00-04:00');
+    const today = new Date(todayET + 'T00:00:00-04:00');
+    const days = Math.round((start - today) / MS_PER_DAY);
+    labelEl.textContent = 'Cast off';
+    valueEl.textContent = days === 1 ? 'Tomorrow' : 'in ' + days + ' days';
+  } else if (todayET <= tripEnd) {
+    const first = new Date(tripStart + 'T00:00:00-04:00');
+    const today = new Date(todayET + 'T00:00:00-04:00');
+    const n = Math.round((today - first) / MS_PER_DAY) + 1;
+    labelEl.textContent = 'Voyage';
+    valueEl.textContent = 'Day ' + n + ' of ' + DAY_ORDER.length;
+  } else {
+    labelEl.textContent = 'Voyage';
+    valueEl.textContent = 'Complete';
+  }
+}
+renderHeroCountdown();
+
+function wmoDescription(code) {
+  if (code === 0) return 'Clear skies';
+  if (code <= 2) return 'Partly cloudy';
+  if (code === 3) return 'Overcast';
+  if (code <= 49) return 'Foggy';
+  if (code <= 59) return 'Drizzle';
+  if (code <= 69) return 'Rain showers';
+  if (code <= 79) return 'Snow';
+  if (code <= 82) return 'Rain showers';
+  if (code <= 84) return 'Snow showers';
+  if (code <= 94) return 'Thunderstorms';
+  return 'Thunderstorms';
+}
+
+function wmoIcon(code) {
+  if (code === 0) return '☀️';
+  if (code <= 2) return '⛅';
+  if (code === 3) return '☁️';
+  if (code <= 49) return '🌫';
+  if (code <= 69) return '🌧';
+  if (code <= 94) return '⛈';
+  return '⛈';
+}
+
+async function fetchTides(stationId, dateYYYYMMDD) {
+  // NOAA Tides & Currents predictions (high/low) for one station for one day.
+  // Free, no API key. Date format wants YYYYMMDD with no dashes.
+  // No station (sample, or you don't want a tide row) → skip the network entirely.
+  if (!stationId || !dateYYYYMMDD || dateYYYYMMDD.indexOf('-') === -1) return null;
+  const compact = dateYYYYMMDD.replace(/-/g, '');
+  const url = `https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=passage&begin_date=${compact}&end_date=${compact}&datum=MLLW&station=${stationId}&time_zone=lst_ldt&units=english&interval=hilo&format=json`;
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    return (data.predictions || []).map(p => ({
+      time: p.t.slice(11, 16), // "HH:MM" from "YYYY-MM-DD HH:MM"
+      type: p.type,            // "H" or "L"
+      height: Number(p.v).toFixed(1)
+    }));
+  } catch (e) {
+    return null;
+  }
+}
+
+function formatLocalTime(isoString) {
+  // Open-Meteo returns sunrise/sunset like "2026-06-10T05:43".
+  // Convert to friendly "5:43 AM" / "8:32 PM".
+  if (!isoString) return '';
+  const parts = isoString.split('T');
+  if (parts.length < 2) return '';
+  const [hh, mm] = parts[1].split(':').map(Number);
+  if (Number.isNaN(hh)) return '';
+  const ampm = hh >= 12 ? 'PM' : 'AM';
+  const hour12 = hh % 12 || 12;
+  return `${hour12}:${String(mm).padStart(2, '0')} ${ampm}`;
+}
+
+// Lazy per-page weather. Fires only when the user first lands on a day page
+// — eliminates the six-fetch waterfall the old upfront loadWeather() ran on
+// page load. Tides + forecast run in parallel via Promise.all.
+async function loadWeatherForPage(pageId) {
+  const t = weatherTargets[pageId];
+  if (!t || weatherLoaded.has(pageId)) return;
+  weatherLoaded.add(pageId);
+  const el = document.getElementById(t.id);
+  if (!el) return;
+  const [tides, weatherBlock] = await Promise.all([
+    fetchTides(t.noaaStation, t.date),
+    // Past days render their frozen "Recorded" card (no network); today + upcoming fetch live.
+    t.recorded ? Promise.resolve(recordedWeatherBlock(t)) : fetchWeatherBlock(t),
+  ]);
+  const tidesRow = tides && tides.length
+    ? tides.map(td => `<div class="tide-entry"><span class="tide-type ${td.type === 'H' ? 'high' : 'low'}">${td.type === 'H' ? 'High' : 'Low'}</span> ${td.time} · ${td.height}'</div>`).join('')
+    : '<div class="tide-entry tide-empty">Tides unavailable</div>';
+  el.innerHTML = weatherBlock + `
+    <div class="weather-tides">
+      <div class="weather-tides-label">Tides (MLLW)</div>
+      ${tidesRow}
+    </div>`;
+}
+
+// 24h → "2 PM" etc. Accepts hour 24 (window that runs to end-of-day) → "12 AM".
+function fmtHour(h) {
+  h = ((h % 24) + 24) % 24;
+  const ampm = h < 12 ? 'AM' : 'PM';
+  const hr = (h % 12) || 12;
+  return `${hr} ${ampm}`;
+}
+
+// When is the rain likely? Returns a phrase ("around 4 PM", "2 PM–6 PM") or null.
+// Open-Meteo gives daily precipitation_probability_max (the headline %) but not WHEN —
+// that comes from the hourly series. We find the contiguous block around the day's peak
+// hour that stays within 20 pts of it, and only bother if the peak is meaningful: a
+// 4 PM downpour vs a 4 AM sprinkle is the whole point.
+function rainWindow(hourly, dailyMaxPct) {
+  if (!hourly || !hourly.time || !hourly.precipitation_probability) return null;
+  const times = hourly.time, p = hourly.precipitation_probability;
+  if (!p.length) return null;
+  const peak = Math.max(...p);
+  if (peak < 35) return null;                 // dry enough that timing doesn't matter
+  const threshold = Math.max(35, peak - 20);
+  let s = p.indexOf(peak), e = s;
+  while (s > 0 && p[s - 1] >= threshold) s--;
+  while (e < p.length - 1 && p[e + 1] >= threshold) e++;
+  const sh = parseInt(times[s].slice(11, 13), 10);
+  const eh = parseInt(times[e].slice(11, 13), 10);
+  return sh === eh ? `around ${fmtHour(sh)}` : `${fmtHour(sh)}–${fmtHour(eh + 1)}`;
+}
+
+// Friendly date for the card label. A real YYYY-MM-DD renders as "M/DD"; anything
+// else (a sample label like "Day 1") is shown verbatim.
+function weatherDateLabel(t) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(t.date) ? t.date.slice(5).replace('-', '/') : t.date;
+}
+
+// Open-Meteo daily forecast. Wrapped so loadWeatherForPage can Promise.all it
+// against NOAA tides; on failure (trip > 16 days out, network) the catch
+// returns a placeholder block — tides still render alongside it.
+async function fetchWeatherBlock(t) {
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${t.lat}&longitude=${t.lon}&daily=temperature_2m_max,temperature_2m_min,weathercode,windspeed_10m_max,precipitation_probability_max,sunrise,sunset&hourly=precipitation_probability&temperature_unit=fahrenheit&windspeed_unit=mph&timezone=America/New_York&start_date=${t.date}&end_date=${t.date}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`open-meteo ${res.status}`);
+    const data = await res.json();
+    const d = data.daily;
+    const high = Math.round(d.temperature_2m_max[0]);
+    const low  = Math.round(d.temperature_2m_min[0]);
+    const code = d.weathercode[0];
+    const wind = Math.round(d.windspeed_10m_max[0]);
+    const precip = Math.round(d.precipitation_probability_max[0]);
+    const sunrise = formatLocalTime(d.sunrise && d.sunrise[0]);
+    const sunset  = formatLocalTime(d.sunset  && d.sunset[0]);
+    const rainAt  = rainWindow(data.hourly, precip);
+    return `
+      <div class="weather-card-label">${wmoIcon(code)} Weather — ${weatherDateLabel(t)} · ${t.label}</div>
+      <div class="weather-temp">${high}°F</div>
+      <div class="weather-desc">${wmoDescription(code)} · Low ${low}°F</div>
+      <div class="weather-details">
+        <div><div class="weather-detail-label">Wind</div><div class="weather-detail-value">${wind} mph</div></div>
+        <div><div class="weather-detail-label">Rain chance</div><div class="weather-detail-value">${precip}%</div></div>
+        <div><div class="weather-detail-label">Sunrise</div><div class="weather-detail-value">${sunrise || '—'}</div></div>
+        <div><div class="weather-detail-label">Sunset</div><div class="weather-detail-value">${sunset || '—'}</div></div>
+      </div>${rainAt ? `
+      <div class="weather-rain-window">🌧 Rain most likely <strong>${rainAt}</strong></div>` : ''}`;
+  } catch (e) {
+    return `
+      <div class="weather-card-label">⛅ Weather — ${weatherDateLabel(t)} · ${t.label}</div>
+      <div class="weather-loading">Forecast available closer to departure</div>`;
+  }
+}
+
+// Frozen weather for a past day — see the note on `weatherTargets`. Mirrors the live
+// card's markup so a Recorded card reads identically, save three tells: the "Recorded"
+// label, a 3-stat row (no forecast rain-% on a day we already lived), and the
+// lived-color note carrying what the numbers can't (the squall, the haze, the heat).
+function recordedWeatherBlock(t) {
+  const r = t.recorded;
+  return `
+      <div class="weather-card-label">${r.icon} Recorded — ${weatherDateLabel(t)} · ${t.label}</div>
+      <div class="weather-temp">${r.high}°F</div>
+      <div class="weather-desc">${r.desc} · Low ${r.low}°F</div>
+      <div class="weather-details" style="grid-template-columns:repeat(3,1fr)">
+        <div><div class="weather-detail-label">Wind</div><div class="weather-detail-value">${r.wind} mph</div></div>
+        <div><div class="weather-detail-label">Sunrise</div><div class="weather-detail-value">${r.sunrise}</div></div>
+        <div><div class="weather-detail-label">Sunset</div><div class="weather-detail-value">${r.sunset}</div></div>
+      </div>${r.note ? `
+      <div class="weather-note">${r.note.icon} ${r.note.text}</div>` : ''}`;
+}
+
+// Historical Context carousels — wire dot pagination, prev/next arrows,
+// and active-dot sync as the scroll-snap track is scrolled (touch, mouse, or keyboard).
+document.querySelectorAll('.history-carousel').forEach(carousel => {
+  const track  = carousel.querySelector('.history-track');
+  const slides = Array.from(carousel.querySelectorAll('.history-block'));
+  const dots   = Array.from(carousel.querySelectorAll('.history-dot'));
+  const arrows = Array.from(carousel.querySelectorAll('.history-arrow'));
+  if (!track || slides.length < 2) return;
+
+  // Scroll the track so slide[i]'s left edge aligns with the track's left edge.
+  // Using getBoundingClientRect avoids offsetParent ambiguity inside flex containers.
+  const goTo = (i) => {
+    const target = slides[i];
+    if (!target) return;
+    const delta = target.getBoundingClientRect().left - track.getBoundingClientRect().left;
+    track.scrollTo({ left: track.scrollLeft + delta, behavior: 'smooth' });
+  };
+
+  const currentIndex = () => dots.findIndex(d => d.getAttribute('aria-current') === 'true');
+
+  dots.forEach((dot, i) => {
+    dot.addEventListener('click', () => goTo(i));
+    // Left/right arrows roam between dots — standard tablist-style keyboard pattern
+    dot.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const next = e.key === 'ArrowRight'
+          ? Math.min(i + 1, dots.length - 1)
+          : Math.max(i - 1, 0);
+        dots[next].focus();
+        goTo(next);
+      }
+    });
+  });
+
+  arrows.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cur = Math.max(0, currentIndex());
+      const step = btn.dataset.dir === 'next' ? 1 : -1;
+      goTo(Math.max(0, Math.min(slides.length - 1, cur + step)));
+    });
+  });
+
+  // Find the slide whose center is closest to the track's visible center,
+  // then mirror that into aria-current on dots + disabled state on arrows.
+  let rafPending = false;
+  const sync = () => {
+    rafPending = false;
+    const tr = track.getBoundingClientRect();
+    const trackMid = tr.width / 2;
+    let activeIdx = 0;
+    let bestDist = Infinity;
+    slides.forEach((s, i) => {
+      const r = s.getBoundingClientRect();
+      const slideMid = (r.left - tr.left) + r.width / 2;
+      const dist = Math.abs(slideMid - trackMid);
+      if (dist < bestDist) { bestDist = dist; activeIdx = i; }
+    });
+    dots.forEach((d, i) => d.setAttribute('aria-current', i === activeIdx ? 'true' : 'false'));
+    arrows.forEach(a => {
+      const dir = a.dataset.dir;
+      a.disabled = (dir === 'prev' && activeIdx === 0)
+                || (dir === 'next' && activeIdx === slides.length - 1);
+    });
+  };
+  track.addEventListener('scroll', () => {
+    if (!rafPending) { rafPending = true; requestAnimationFrame(sync); }
+  }, { passive: true });
+  sync();
+});
+
+// ── Leg-chart click-to-expand modal (issue #28) ──
+// Click a Day 1-5 .leg-chart-button → clone the matching <template>
+// into the dialog's .leg-modal-inner slot, call dialog.showModal().
+// Backdrop click + ESC + close button all route through dialog.close().
+(function legChartModal() {
+  var dialog = document.getElementById('leg-modal');
+  if (!dialog || typeof dialog.showModal !== 'function') {
+    // Old browser without <dialog> support — disable the buttons so
+    // there's no broken click affordance. The charts themselves remain
+    // visible on the page; only the click-to-expand is hidden.
+    document.querySelectorAll('.leg-chart-button').forEach(function (btn) {
+      btn.setAttribute('disabled', '');
+      btn.style.cursor = 'default';
+    });
+    return;
+  }
+  var inner = dialog.querySelector('.leg-modal-inner');
+  var lastTrigger = null;
+
+  function openLegModal(legNumber, triggerEl) {
+    var tpl = document.getElementById('leg-modal-day-' + legNumber);
+    if (!tpl) return;
+    inner.innerHTML = '';
+    inner.appendChild(tpl.content.cloneNode(true));
+    // Point the dialog's label at this leg's now-live title id. Each template's
+    // title carries a unique id (leg-modal-title-N), so aria-labelledby resolves
+    // unambiguously to the one title that's actually in the DOM.
+    dialog.setAttribute('aria-labelledby', 'leg-modal-title-' + legNumber);
+    lastTrigger = triggerEl;
+    dialog.showModal();
+    // Move focus into the close button so screen readers announce the
+    // dialog and Tab cycles forward into the content naturally.
+    var closeBtn = inner.querySelector('.leg-modal-close');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeLegModal() {
+    if (dialog.open) dialog.close();
+  }
+
+  // Button click → open
+  document.querySelectorAll('.leg-chart-button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var leg = btn.getAttribute('data-leg');
+      if (leg) openLegModal(leg, btn);
+    });
+  });
+
+  // Inside-dialog clicks: only close if the click landed on the dialog
+  // element itself (i.e. the backdrop area), not inside .leg-modal-inner
+  // or any of its children. Also handle the explicit .leg-modal-close
+  // button click. Delegated so we don't re-bind per template open.
+  dialog.addEventListener('click', function (e) {
+    if (e.target === dialog) {
+      closeLegModal();
+      return;
+    }
+    if (e.target.closest('.leg-modal-close')) {
+      closeLegModal();
+    }
+  });
+
+  // Cleanup on close: clear the cloned content and return focus to the
+  // trigger. Native <dialog> restores focus to the previously-focused
+  // element automatically in most browsers, but we set it explicitly
+  // for older Safari and for screen-reader determinism.
+  dialog.addEventListener('close', function () {
+    inner.innerHTML = '';
+    if (lastTrigger && typeof lastTrigger.focus === 'function') {
+      lastTrigger.focus();
+    }
+  });
+})();
+
+// ── Gallery (photos) ──
+// Photos render into #gallery-root grouped by day, with a tap-to-enlarge
+// lightbox. To ADD a photo: optimize it (webp + jpg, EXIF/GPS stripped) into
+// assets/images/log/, then append one GALLERY entry below. `file` is the base
+// path (no extension); thumbnails use <picture> (webp→jpg), the lightbox loads
+// the .jpg. Order within a day = chronological. Empty days are skipped, so you can
+// list every day here ahead of having photos.
+// SAMPLE: six placeholder photos spread across the two sample days.
+const GALLERY_DAYS = [
+  { day: 'day1', date: 'Day 1', stop: "Mariner's Cove" },
+  { day: 'day2', date: 'Day 2', stop: 'Gull Harbor' },
+];
+const GALLERY = [
+  { day: 'day1', file: 'assets/images/log/sample-1', alt: 'Sample photo from the first day under sail', caption: 'Under way on the first leg. (Sample photo — replace with your own.)' },
+  { day: 'day1', file: 'assets/images/log/sample-2', alt: 'Sample photo of the anchorage at Mariner\'s Cove', caption: 'At anchor in Mariner\'s Cove. (Sample photo.)' },
+  { day: 'day1', file: 'assets/images/log/sample-3', alt: 'Sample photo of a sunset over the water', caption: 'Sunset over the cove. (Sample photo.)' },
+  { day: 'day2', file: 'assets/images/log/sample-4', alt: 'Sample photo from the second day under sail', caption: 'A brisk beam reach toward Gull Harbor. (Sample photo.)' },
+  { day: 'day2', file: 'assets/images/log/sample-5', alt: 'Sample photo of the harbor town waterfront', caption: 'The Gull Harbor waterfront. (Sample photo.)' },
+  { day: 'day2', file: 'assets/images/log/sample-6', alt: 'Sample photo of the boat tied up at the town dock', caption: 'Tied up at the town dock for the night. (Sample photo.)' },
+];
+
+(function galleryRender() {
+  var root = document.getElementById('gallery-root');
+  if (!root) return;
+  var flat = []; // flattened, index-aligned with lightbox navigation
+
+  GALLERY_DAYS.forEach(function (d) {
+    var items = GALLERY.filter(function (p) { return p.day === d.day; });
+    if (!items.length) return; // skip days with no photos yet
+    var section = document.createElement('section');
+    section.className = 'gallery-section';
+    var head = document.createElement('div');
+    head.className = 'gallery-section-head';
+    head.innerHTML = '<span class="gallery-section-date">' + d.date + '</span>' +
+                     '<span class="gallery-section-stop">' + d.stop + '</span>';
+    section.appendChild(head);
+    var grid = document.createElement('div');
+    grid.className = 'gallery-grid';
+    items.forEach(function (p) {
+      var idx = flat.length;
+      flat.push(p);
+      var altSafe = p.alt.replace(/"/g, '&quot;');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'gallery-item';
+      btn.dataset.idx = String(idx);
+      btn.setAttribute('aria-label', 'View photo: ' + p.alt);
+      btn.innerHTML =
+        '<picture>' +
+        '<source srcset="' + p.file + '.webp" type="image/webp">' +
+        '<img src="' + p.file + '.jpg" alt="' + altSafe + '" loading="lazy">' +
+        '</picture>';
+      grid.appendChild(btn);
+    });
+    section.appendChild(grid);
+    root.appendChild(section);
+  });
+
+  // Lightbox
+  var dialog = document.getElementById('lightbox');
+  var supportsDialog = dialog && typeof dialog.showModal === 'function';
+  var imgEl = dialog ? dialog.querySelector('.lightbox-img') : null;
+  var capEl = dialog ? dialog.querySelector('.lightbox-cap') : null;
+  var cur = 0, lastTrigger = null;
+
+  function show(i) {
+    cur = (i + flat.length) % flat.length; // wrap-around prev/next
+    var p = flat[cur];
+    imgEl.src = p.file + '.jpg';
+    imgEl.alt = p.alt;
+    capEl.textContent = p.caption;
+  }
+  function openAt(i, trigger) {
+    if (!supportsDialog) return; // no <dialog>: thumbnails still show, just no zoom
+    lastTrigger = trigger;
+    show(i);
+    dialog.showModal();
+  }
+  function closeLb() { if (dialog.open) dialog.close(); }
+
+  // Delegated thumbnail click → open
+  root.addEventListener('click', function (e) {
+    var item = e.target.closest('.gallery-item');
+    if (item) openAt(parseInt(item.dataset.idx, 10), item);
+  });
+
+  if (supportsDialog) {
+    dialog.querySelector('.lightbox-close').addEventListener('click', closeLb);
+    dialog.querySelector('.lightbox-prev').addEventListener('click', function () { show(cur - 1); });
+    dialog.querySelector('.lightbox-next').addEventListener('click', function () { show(cur + 1); });
+    dialog.addEventListener('click', function (e) { if (e.target === dialog) closeLb(); }); // backdrop
+    dialog.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1); }
+    });
+    dialog.addEventListener('close', function () {
+      imgEl.src = '';
+      if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+    });
+  }
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!--
+  OG preview page served by middleware.js when the requester's User-Agent
+  matches a known link-unfurler (Slack, Facebook, iMessage, Discord, etc.).
+  The auth gate would otherwise hand them /login.html, which has no OG meta
+  and produces an empty preview card in chat apps.
+
+  KEEP THE OG/TWITTER TAGS IN SYNC WITH index.html. They serve the same
+  preview card and should match exactly. Set the absolute URLs below to your
+  own deployed domain (replace your-trip.example.com).
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Aboard Halcyon — A Sailing Voyage</title>
+<meta name="description" content="Aboard Halcyon — a sample sailing voyage journal. Replace this with your own trip.">
+
+<meta property="og:title" content="Aboard Halcyon — A Sailing Voyage">
+<meta property="og:description" content="A sailing keepsake — replace with your own trip.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://your-trip.example.com/assets/images/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://your-trip.example.com/">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Aboard Halcyon — A Sailing Voyage">
+<meta name="twitter:description" content="A sailing keepsake — replace with your own trip.">
+<meta name="twitter:image" content="https://your-trip.example.com/assets/images/og-card.jpg">
+
+<link rel="canonical" href="https://your-trip.example.com/">
+
+<!-- Discourage indexing. Unfurlers ignore robots meta; search engines
+     respect it. Remove this if you want the site to be search-indexed. -->
+<meta name="robots" content="noindex, nofollow">
+</head>
+<body>
+  <p>Aboard Halcyon — a sample sailing voyage journal.</p>
+</body>
+</html>
