@@ -1,0 +1,51 @@
+# Escalation workflow template for agent-coordination zone repos.
+#
+# Drop this file into the agent-zone repo as `.github/workflows/escalate-to-card-shark.yml`.
+# The `ADD_TO_PROJECT_PAT` secret is inherited from the `icntcloud` org (visibility: all) — no
+# repo-level secret needed, and a repo-level copy would only shadow the org's single rotation point.
+# The PAT must have `project` + `repo` scopes.
+#
+# When an agent applies `pm:awareness` or `pm:action` to an issue, this workflow:
+#   1. Adds the issue to Card Shark (Project #5)
+#   2. Auto-applies `product:<repo>` label so Card Shark lexicon stays consistent
+#
+# The file is repo-agnostic: the `product:<repo>` label name is derived from `context.repo.repo`
+# at runtime. No per-repo edits needed when copying — just paste.
+#
+# Prerequisite: the target `product:<repo>` label must exist in the repo before the first
+# escalation. Create it via:
+#   gh label create "product:<repo>" --repo icntcloud/<repo> \
+#     --color "8E44AD" \
+#     --description "Auto-applied by escalation workflow when an issue from this repo reaches Card Shark."
+
+name: Escalate to Card Shark
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  escalate:
+    if: github.event.label.name == 'pm:awareness' || github.event.label.name == 'pm:action'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add issue to Card Shark
+        uses: actions/add-to-project@v2
+        with:
+          project-url: https://github.com/users/owenrenn/projects/5
+          github-token: ${{ secrets.ADD_TO_PROJECT_PAT }}
+
+      - name: Apply product:<repo> label
+        uses: actions/github-script@v9
+        with:
+          # Must use the PAT, not the default GITHUB_TOKEN: issues-triggered workflows get a
+          # read-only token, so addLabels() fails with 403 "Resource not accessible by
+          # integration". The same PAT that adds to the project (repo scope) can write labels.
+          github-token: ${{ secrets.ADD_TO_PROJECT_PAT }}
+          script: |
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              labels: [`product:${context.repo.repo}`]
+            });
