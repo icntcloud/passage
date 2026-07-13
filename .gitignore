@@ -18,9 +18,11 @@ pnpm-debug.log*
 
 # Claude — note: CLAUDE.md IS tracked (it's the shim that imports AGENTS.md, so a
 # fresh Claude session is briefed the moment it opens the project). Only per-machine
-# session state is ignored.
+# state is ignored: session dirs + CLAUDE.local.md (the per-machine override hatch,
+# which can hold local paths/context that must never land in this public repo).
 .claude/
 .superpowers/
+CLAUDE.local.md
 
 # Build artifacts
 node_modules/
